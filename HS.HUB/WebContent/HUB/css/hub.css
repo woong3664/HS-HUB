@@ -1,0 +1,115 @@
+@charset "UTF-8";
+/* ═══════════════════════════════════════════════════════════
+   화승 HUB — 프레임 레이아웃
+   화승HUB_R3.html 목업의 셸(헤더 / 사이드바 / 탭바 / 콘텐츠 / 푸터) 이식
+   ═══════════════════════════════════════════════════════════ */
+
+:root{
+  --font:'현대하모니L','HyundaiHarmonyL','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;
+  --navy:#16243d;--navy2:#1d2f4d;--blue:#1a4f8b;--blue-d:#143d6b;
+  --hblue:#0b5cab;--line:#e3e8ef;--bg:#eef1f5;--card:#ffffff;
+  --txt:#2a3344;--muted:#74819a;--green:#1f9d57;--amber:#e8a33d;
+  --red:#d33a3a;--orange:#e8722d;--yellow:#fff3c4;--field:#ced7e3;
+  --header-h:56px;--footer-h:40px;--aside-w:220px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:var(--font);height:100%}
+body{background:var(--bg);color:var(--txt);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+button,input,select,textarea{font-family:var(--font)}
+a{text-decoration:none;color:inherit}
+
+/* ── HEADER ── */
+header{height:var(--header-h);background:#fff;border-bottom:2px solid var(--hblue);display:flex;align-items:center;justify-content:space-between;padding:0 28px;flex-shrink:0;z-index:50;gap:16px}
+.logo{font-weight:700;font-size:19px;color:var(--hblue);letter-spacing:1.5px;white-space:nowrap}
+.htitle{font-weight:700;font-size:19px;color:var(--hblue);letter-spacing:.5px}
+.huser{display:flex;align-items:center;gap:12px;color:#3a4760;font-size:13px;white-space:nowrap}
+.huser .ico{width:22px;height:22px;border:1.5px solid #9fb0c9;border-radius:50%;display:inline-block;flex-shrink:0}
+.logout{color:#9fb0c9;cursor:pointer;font-size:12px}
+.logout:hover{color:var(--red)}
+
+/* Notification bell */
+.bell-wrap{position:relative;cursor:pointer;flex-shrink:0}
+.bell-wrap .bell-ico{font-size:18px;line-height:1;display:block;padding:4px}
+.bell-badge{position:absolute;top:-2px;right:-4px;background:var(--red);color:#fff;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;line-height:1}
+.notif-panel{position:absolute;top:calc(100% + 10px);right:-10px;width:360px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.18);z-index:300;display:none;overflow:hidden}
+.notif-panel.open{display:block}
+.notif-head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.notif-head .nh-title{font-weight:700;font-size:14px;color:var(--navy)}
+.notif-head .nh-all{font-size:12px;color:var(--hblue);cursor:pointer}
+.notif-list{max-height:360px;overflow-y:auto}
+.notif-empty{padding:30px;text-align:center;color:var(--muted);font-size:13px}
+
+/* ── SHELL ── */
+.shell{display:flex;flex:1;min-height:0}
+
+/* ── SIDEBAR ── */
+aside{width:var(--aside-w);background:var(--navy);color:#c7d2e3;display:flex;flex-direction:column;flex-shrink:0}
+.smode{padding:18px 20px;border-bottom:1px solid #2a3a57}
+.smode .lbl{font-size:10px;letter-spacing:2px;color:#7e8db0;text-transform:uppercase}
+.smode .val{font-size:14px;font-weight:600;color:#fff;margin-top:6px;display:flex;align-items:center;gap:8px}
+.smode .val .shield{color:#4d8fd6}
+nav{padding:10px 0;flex:1;overflow-y:auto}
+.nav-sec{font-size:10px;color:#5a6a8a;letter-spacing:2px;padding:14px 20px 4px;text-transform:uppercase;font-weight:700;border-top:1px solid #1f2f49;margin-top:4px}
+.nav-sec:first-child{border-top:none;margin-top:0}
+.nav-item{display:flex;align-items:center;gap:11px;padding:12px 22px;cursor:pointer;font-size:13.5px;border-left:3px solid transparent;transition:.15s}
+.nav-item:hover{background:var(--navy2);color:#fff}
+.nav-item.active{background:var(--navy2);color:#fff;border-left-color:var(--hblue);font-weight:600}
+.nav-item .ni{width:18px;text-align:center;opacity:.85;flex-shrink:0}
+.nav-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:auto;line-height:1.6}
+.simbox{padding:16px 20px;border-top:1px solid #2a3a57}
+.simbox .lbl{font-size:11px;color:#8190b3;margin-bottom:7px;text-transform:uppercase;letter-spacing:1px}
+.simbox select{width:100%;padding:8px 10px;background:#0f1a2e;color:#fff;border:1px solid #33486b;border-radius:5px;font-size:12.5px;cursor:pointer}
+.copyr{padding:12px 20px;font-size:10px;color:#5f6f93}
+
+/* ── MAIN + TABS ── */
+.main-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:flex-end;background:#dde3ec;border-bottom:2px solid var(--hblue);padding:0 8px;overflow-x:auto;min-height:36px;gap:2px;flex-shrink:0}
+.tab-bar::-webkit-scrollbar{height:4px}
+.tab-bar::-webkit-scrollbar-thumb{background:#9fb0c9;border-radius:2px}
+.tab-home{padding:8px 10px;color:#7e8db0;cursor:pointer;font-size:15px;display:flex;align-items:center;align-self:center;margin-right:4px;flex-shrink:0}
+.tab-home:hover{color:var(--hblue)}
+.tab-item{display:inline-flex;align-items:center;gap:6px;padding:7px 13px 6px;background:#cdd5e1;border:1px solid #bbc5d4;border-bottom:none;border-radius:5px 5px 0 0;cursor:pointer;font-size:12.5px;color:#46546b;white-space:nowrap;max-width:220px;transition:.1s;flex-shrink:0;align-self:flex-end}
+.tab-item:hover{background:#d8e0ea;color:#26303f}
+.tab-item.active{background:#fff;color:var(--blue-d);font-weight:600;border-color:var(--line);position:relative;z-index:1}
+.tab-label{overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.tab-x{font-size:11px;color:#9aabb8;cursor:pointer;padding:1px 4px;border-radius:3px;line-height:1;flex-shrink:0}
+.tab-x:hover{background:rgba(0,0,0,.12);color:var(--red)}
+
+/* ── CONTENT PANES ──
+   탭마다 pane 하나. 화면은 iframe으로 로드하고 전환 시 숨기기만 하므로
+   탭을 오갈 때 입력값·스크롤 위치가 그대로 유지된다. */
+main{flex:1;position:relative;overflow:hidden;min-height:0}
+.pane{position:absolute;inset:0;display:none}
+.pane.active{display:block}
+.pane iframe{width:100%;height:100%;border:0;display:block;background:var(--card)}
+.pane.scroll{overflow-y:auto;overflow-x:hidden;padding:24px 32px}
+
+/* 홈(빈 화면) */
+.home-hero{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);text-align:center}
+.home-hero .hh-logo{font-size:34px;font-weight:700;color:var(--hblue);letter-spacing:3px}
+.home-hero .hh-sub{font-size:14px}
+.home-hero .hh-hint{font-size:12.5px;color:#9aa7bd}
+
+/* ── PAGE ELEMENTS (공통) ── */
+.page-title{font-size:19px;font-weight:700;color:var(--blue-d);margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{background:var(--blue);color:#fff;border:none;padding:8px 16px;border-radius:5px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:var(--blue-d);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.sm{padding:5px 11px;font-size:12px}
+.btn.red{background:var(--red)}.btn.red:hover{background:#b32d2d}
+.btn.green{background:var(--green)}.btn.green:hover{background:#178246}
+.btn.grey{background:#dde3ec;color:#46546b}.btn.grey:hover{background:#cdd5e1}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}.btn.ghost:hover{background:#eef4fb}
+.btn.amber{background:var(--amber);color:#fff}.btn.amber:hover{background:#c88830}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px}
+
+/* ── FOOTER ── */
+footer{padding:10px 28px;font-size:11.5px;color:#8a96aa;display:flex;justify-content:space-between;border-top:1px solid var(--line);background:#fff;flex-shrink:0;gap:12px}
+
+/* ── OVERLAY / TOAST ── */
+.ov{position:fixed;inset:0;background:rgba(22,36,61,.55);display:none;align-items:flex-start;justify-content:center;z-index:150;padding:30px 20px;overflow-y:auto}
+.ov.show{display:flex}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:7px;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;transform:translateY(12px);transition:.25s;z-index:200;max-width:360px;line-height:1.5;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}

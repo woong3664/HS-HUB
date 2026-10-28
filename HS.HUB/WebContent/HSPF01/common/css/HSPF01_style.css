@@ -1,0 +1,736 @@
+@charset "UTF-8";
+/* ═══════════════════════════════════════════════════════════════════════════
+   HSPF01_style.css — 화승 HUB 공용 스타일 (R3 디자인 적용)
+
+   이 파일은 모든 화면에서 theme-triton-all.css '뒤에' 로드되므로
+   여기 적은 규칙이 ExtJS Triton 테마를 덮어쓴다.
+   적용 대상: TOT 166개 + 공지/요청게시판/팝업 4개 + 프레임(frame.jsp)
+
+   구성
+   ─────
+   0. 디자인 토큰
+   1. 구 브랜드색(#3367d6) 일괄 재매핑   ← 자동 생성 구간
+   2. 그리드          3. 툴바        4. 버튼
+   5. 폼 필드         6. 패널 헤더   7. 탭
+   8. 필드셋          9. 메뉴 트리   10. 폰트
+   11. 기존 프로젝트 클래스(보존)
+
+   원칙
+   ─────
+   · 색·테두리색·굵기 위주. padding/height 등 치수는 건드리지 않는다.
+     ExtJS가 행 높이·컬럼 폭을 JS로 실측하므로 치수를 바꾸면 그리드가 틀어진다.
+   · 테마 파일(ext6.5/.../theme-triton-all_*.css)은 수정하지 않는다.
+   · 전체 롤백: 같은 폴더의 HSPF01_style.css.orig 로 되돌린다.
+   · 확인: 같은 폴더의 HSPF01_style_preview.html 을 브라우저로 연다.
+
+   팔레트 출처: 화승HUB_R3.html
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ═══ 0. 디자인 토큰 ═══════════════════════════════════════════════════ */
+:root{
+  --hs-navy:#16243d;   --hs-navy2:#1d2f4d;   --hs-navy3:#1f2f49;
+  --hs-blue:#1a4f8b;   --hs-blue-d:#143d6b;  --hs-hblue:#0b5cab;
+  --hs-line:#e3e8ef;   --hs-field:#ced7e3;   --hs-bg:#eef1f5;
+  --hs-txt:#2a3344;    --hs-muted:#74819a;
+  --hs-green:#1f9d57;  --hs-amber:#e8a33d;   --hs-red:#d33a3a;  --hs-orange:#e8722d;
+
+  --hs-head-bg:#f6f8fb;
+  --hs-grid-head-bg:#dce6f1;   --hs-grid-head-bd:#c5d3e4;  --hs-grid-head-tx:#26303f;
+  --hs-grid-head-over:#cfdeee;
+  --hs-cell-bd:#e1e8f0;        --hs-cell-tx:#3a4759;
+  --hs-row-alt:#fafbfd;        --hs-row-over:#f0f4fb;      --hs-row-sel:#d6e6fb;
+
+  /* 사이드바(메뉴 트리) */
+  --hs-side-bg:#16243d;   --hs-side-tx:#c7d2e3;
+  --hs-side-over:#1d2f4d; --hs-side-sec:#5a6a8a;
+}
+
+/* ═══ 1. 구 브랜드색(#3367d6) 일괄 재매핑 ══════════════════════════════
+   [자동 생성 구간] theme-triton 안에서 #3367d6 을 쓰던 규칙을 셀렉터 그대로
+   가져와 R3 팔레트로 재매핑했다. 셀렉터가 동일하니 특이도가 같고,
+   이 파일이 나중에 로드되므로 이긴다. 셀렉터 327개 / 규칙 26개.
+
+   매핑
+     버튼 배경            → #1a4f8b   윈도우 헤더        → #16243d
+     패널/아코디언 헤더   → #f6f8fb   패널·윈도우 테두리 → #c5d3e4
+     트리·그리드 아이콘   → #0b5cab   포커스 링·아웃라인 → #0b5cab
+     콤보/달력 선택       → #1a4f8b   진행바             → #0b5cab
+
+   아래 2~9번 큐레이션 구간이 뒤에 오므로, 겹치는 항목은 그쪽이 최종이다.
+   ═══════════════════════════════════════════════════════════════════ */
+.x-treelist-item-icon,
+.x-treelist-item-tool,
+.x-treelist-item-expander,
+.x-treelist-highlight-path .x-treelist-item-over>*>*>.x-treelist-item-icon,
+.x-treelist-highlight-path .x-treelist-item-over>*>*>.x-treelist-item-expander,
+.x-treelist-row-over>*>.x-treelist-item-icon,
+.x-treelist-row-over>*>.x-treelist-item-expander,
+.x-tree-arrows .x-tree-expander,
+.x-tree-arrows .x-grid-tree-node-expanded .x-tree-expander,
+.x-tree-elbow-plus,
+.x-tree-elbow-end-plus,
+.x-grid-tree-node-expanded .x-tree-elbow-plus,
+.x-grid-tree-node-expanded .x-tree-elbow-end-plus,
+.x-tree-icon,
+.x-tree-icon-leaf,
+.x-tree-icon-parent,
+.x-tree-icon-parent-expanded,
+.x-tree-checkbox
+{ color: #0b5cab !important; }
+.x-treelist-nav .x-treelist-item-selected.x-treelist-item-tool,
+.x-treelist-nav .x-treelist-item-tool-floated:after,
+.x-treelist-nav .x-treelist-item-selected>.x-treelist-row:before,
+.x-ssm-extender-drag-handle
+{ background-color: #0b5cab !important; }
+.x-keyboard-mode .x-view-item-focused
+{ outline: 1px dashed #0b5cab !important; }
+.x-keyboard-mode .x-grid-cell-inner-action-col :focus,
+.x-keyboard-mode .x-grid-checkcolumn-cell-inner :focus,
+.x-keyboard-mode .x-grid-row-expander:focus,
+.x-keyboard-mode .x-tool-focus,
+.x-keyboard-mode .x-accordion-hd .x-panel-header-title.x-title-focus,
+.x-keyboard-mode .x-accordion-hd .x-tool-focus,
+.x-keyboard-mode .x-tab-focus.x-tab-default,
+.x-keyboard-mode .x-panel-header-title-light.x-title-focus,
+.x-keyboard-mode .x-panel-header-light .x-tool-focus,
+.x-keyboard-mode .x-panel-header-title-light-framed.x-title-focus,
+.x-keyboard-mode .x-panel-header-light-framed .x-tool-focus
+{ outline: 1px solid #0b5cab !important; }
+.x-keyboard-mode .x-mask.x-focus,
+.x-panel-default,
+.x-panel-default-outer-border-trbl,
+.x-panel-default-framed,
+.x-panel-default-framed-outer-border-trbl,
+.x-window-default,
+.x-window-body-default,
+.x-window-default-outer-border-trbl,
+.x-accordion-item .x-accordion-hd,
+.x-keyboard-mode .x-slider-focus .x-slider-thumb
+{ border-color: #c5d3e4 !important; }
+.x-progress-default,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-default-toolbar-small:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-over.x-btn-default-toolbar-small:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-small:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-pressed.x-btn-default-toolbar-small:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-default-toolbar-medium:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-over.x-btn-default-toolbar-medium:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-medium:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-pressed.x-btn-default-toolbar-medium:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-default-toolbar-large:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-over.x-btn-default-toolbar-large:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-large:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-pressed.x-btn-default-toolbar-large:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-plain-toolbar-small:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-over.x-btn-plain-toolbar-small:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-menu-active.x-btn-plain-toolbar-small:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-pressed.x-btn-plain-toolbar-small:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-plain-toolbar-medium:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-over.x-btn-plain-toolbar-medium:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-menu-active.x-btn-plain-toolbar-medium:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-pressed.x-btn-plain-toolbar-medium:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-plain-toolbar-large:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-over.x-btn-plain-toolbar-large:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-menu-active.x-btn-plain-toolbar-large:after,
+.x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-pressed.x-btn-plain-toolbar-large:after
+{ border-color: #0b5cab !important; }
+.x-keyboard-mode .x-progress-default.x-progress-focus:after
+{ border: 0 solid #0b5cab !important; }
+.x-btn-default-small,
+.x-btn-default-small-mc,
+.x-keyboard-mode .x-btn-focus.x-btn-default-small,
+.x-btn.x-btn-disabled.x-btn-default-small,
+.x-keyboard-mode .x-btn-focus .x-btn-default-small-mc,
+.x-btn.x-btn-disabled .x-btn-default-small-mc,
+.x-btn-default-medium,
+.x-btn-default-medium-mc,
+.x-keyboard-mode .x-btn-focus.x-btn-default-medium,
+.x-btn.x-btn-disabled.x-btn-default-medium,
+.x-keyboard-mode .x-btn-focus .x-btn-default-medium-mc,
+.x-btn.x-btn-disabled .x-btn-default-medium-mc,
+.x-btn-default-large,
+.x-btn-default-large-mc,
+.x-keyboard-mode .x-btn-focus.x-btn-default-large,
+.x-btn.x-btn-disabled.x-btn-default-large,
+.x-keyboard-mode .x-btn-focus .x-btn-default-large-mc,
+.x-btn.x-btn-disabled .x-btn-default-large-mc,
+.x-datepicker-selected div.x-datepicker-date,
+.x-monthpicker-item a.x-monthpicker-selected,
+.x-btn-grid-cell-small,
+.x-btn-grid-cell-small-mc,
+.x-keyboard-mode .x-btn-focus.x-btn-grid-cell-small,
+.x-btn.x-btn-disabled.x-btn-grid-cell-small,
+.x-keyboard-mode .x-btn-focus .x-btn-grid-cell-small-mc,
+.x-btn.x-btn-disabled .x-btn-grid-cell-small-mc
+{ background-color: #1a4f8b !important; }
+.x-keyboard-mode .x-btn-focus.x-btn-default-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-default-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-default-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-plain-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-plain-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-plain-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-plain-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-plain-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-plain-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-plain-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-plain-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-plain-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-plain-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-plain-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-plain-toolbar-large
+{ -webkit-box-shadow: #0b5cab 0 1px 0px 0 inset, #0b5cab 0 -1px 0px 0 inset, #0b5cab -1px 0 0px 0 inset, #0b5cab 1px 0 0px 0 inset !important; }
+.x-keyboard-mode .x-btn-focus.x-btn-default-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-default-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-default-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-plain-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-plain-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-plain-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-plain-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-plain-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-plain-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-plain-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-plain-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-plain-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-plain-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-plain-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-plain-toolbar-large
+{ -moz-box-shadow: #0b5cab 0 1px 0px 0 inset, #0b5cab 0 -1px 0px 0 inset, #0b5cab -1px 0 0px 0 inset, #0b5cab 1px 0 0px 0 inset !important; }
+.x-keyboard-mode .x-btn-focus.x-btn-default-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-default-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-default-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-plain-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-plain-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-plain-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-plain-toolbar-small,
+.x-keyboard-mode .x-btn-focus.x-btn-plain-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-plain-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-plain-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-plain-toolbar-medium,
+.x-keyboard-mode .x-btn-focus.x-btn-plain-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-plain-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-plain-toolbar-large,
+.x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-plain-toolbar-large
+{ box-shadow: #0b5cab 0 1px 0px 0 inset, #0b5cab 0 -1px 0px 0 inset, #0b5cab -1px 0 0px 0 inset, #0b5cab 1px 0 0px 0 inset !important; }
+.x-keyboard-mode .x-btn-default-toolbar-small.x-arrow-focus .x-btn-arrow-el,
+.x-keyboard-mode .x-btn-default-toolbar-medium.x-arrow-focus .x-btn-arrow-el,
+.x-keyboard-mode .x-btn-default-toolbar-large.x-arrow-focus .x-btn-arrow-el,
+.x-keyboard-mode .x-grid-item-focused .x-grid-cell-inner:before,
+.x-keyboard-mode .x-btn-plain-toolbar-small.x-arrow-focus .x-btn-arrow-el,
+.x-keyboard-mode .x-btn-plain-toolbar-medium.x-arrow-focus .x-btn-arrow-el,
+.x-keyboard-mode .x-btn-plain-toolbar-large.x-arrow-focus .x-btn-arrow-el
+{ border: 1px solid #0b5cab !important; }
+.x-ie .x-keyboard-mode .x-tool-focus:after,
+.x-ie10p .x-keyboard-mode .x-tool-focus:after,
+.x-edge .x-keyboard-mode .x-tool-focus:after,
+.x-panel-header-default,
+.x-ie .x-keyboard-mode .x-accordion-hd .x-panel-header-title.x-title-focus:after,
+.x-ie10p .x-keyboard-mode .x-accordion-hd .x-panel-header-title.x-title-focus:after,
+.x-edge .x-keyboard-mode .x-accordion-hd .x-panel-header-title.x-title-focus:after,
+.x-ie .x-keyboard-mode .x-accordion-hd .x-tool-focus:after,
+.x-ie10p .x-keyboard-mode .x-accordion-hd .x-tool-focus:after,
+.x-edge .x-keyboard-mode .x-accordion-hd .x-tool-focus:after,
+.x-ie .x-keyboard-mode .x-panel-header-title-light.x-title-focus:after,
+.x-ie10p .x-keyboard-mode .x-panel-header-title-light.x-title-focus:after,
+.x-edge .x-keyboard-mode .x-panel-header-title-light.x-title-focus:after,
+.x-ie .x-keyboard-mode .x-panel-header-light .x-tool-focus:after,
+.x-ie10p .x-keyboard-mode .x-panel-header-light .x-tool-focus:after,
+.x-edge .x-keyboard-mode .x-panel-header-light .x-tool-focus:after,
+.x-ie .x-keyboard-mode .x-panel-header-title-light-framed.x-title-focus:after,
+.x-ie10p .x-keyboard-mode .x-panel-header-title-light-framed.x-title-focus:after,
+.x-edge .x-keyboard-mode .x-panel-header-title-light-framed.x-title-focus:after,
+.x-ie .x-keyboard-mode .x-panel-header-light-framed .x-tool-focus:after,
+.x-ie10p .x-keyboard-mode .x-panel-header-light-framed .x-tool-focus:after,
+.x-edge .x-keyboard-mode .x-panel-header-light-framed .x-tool-focus:after
+{ border: 1px solid #c5d3e4 !important; }
+.x-panel-header-default .x-tool-tool-el,
+.x-panel-header-default,
+.x-panel-header-default-vertical,
+.x-panel-header-default-framed .x-tool-tool-el,
+.x-panel-header-default-framed-top,
+.x-panel-header-default-framed-top-mc,
+.x-panel-header-default-framed-right,
+.x-panel-header-default-framed-right-mc,
+.x-panel-header-default-framed-bottom,
+.x-panel-header-default-framed-bottom-mc,
+.x-panel-header-default-framed-left,
+.x-panel-header-default-framed-left-mc,
+.x-panel-header-default-framed-collapsed-top,
+.x-panel-header-default-framed-collapsed-top-mc,
+.x-panel-header-default-framed-collapsed-right,
+.x-panel-header-default-framed-collapsed-right-mc,
+.x-panel-header-default-framed-collapsed-bottom,
+.x-panel-header-default-framed-collapsed-bottom-mc,
+.x-panel-header-default-framed-collapsed-left,
+.x-panel-header-default-framed-collapsed-left-mc
+{ background-color: #f6f8fb !important; }
+.x-panel-default-outer-border-l,
+.x-panel-default-outer-border-bl,
+.x-panel-default-outer-border-rl,
+.x-panel-default-outer-border-rbl,
+.x-panel-default-outer-border-tl,
+.x-panel-default-outer-border-tbl,
+.x-panel-default-outer-border-trl,
+.x-panel-default-framed-outer-border-l,
+.x-panel-default-framed-outer-border-bl,
+.x-panel-default-framed-outer-border-rl,
+.x-panel-default-framed-outer-border-rbl,
+.x-panel-default-framed-outer-border-tl,
+.x-panel-default-framed-outer-border-tbl,
+.x-panel-default-framed-outer-border-trl,
+.x-window-default-outer-border-l,
+.x-window-default-outer-border-bl,
+.x-window-default-outer-border-rl,
+.x-window-default-outer-border-rbl,
+.x-window-default-outer-border-tl,
+.x-window-default-outer-border-tbl,
+.x-window-default-outer-border-trl
+{ border-left-color: #c5d3e4 !important; }
+.x-panel-default-outer-border-b,
+.x-panel-default-outer-border-bl,
+.x-panel-default-outer-border-rb,
+.x-panel-default-outer-border-rbl,
+.x-panel-default-outer-border-tb,
+.x-panel-default-outer-border-tbl,
+.x-panel-default-outer-border-trb,
+.x-panel-default-framed-outer-border-b,
+.x-panel-default-framed-outer-border-bl,
+.x-panel-default-framed-outer-border-rb,
+.x-panel-default-framed-outer-border-rbl,
+.x-panel-default-framed-outer-border-tb,
+.x-panel-default-framed-outer-border-tbl,
+.x-panel-default-framed-outer-border-trb,
+.x-window-default-outer-border-b,
+.x-window-default-outer-border-bl,
+.x-window-default-outer-border-rb,
+.x-window-default-outer-border-rbl,
+.x-window-default-outer-border-tb,
+.x-window-default-outer-border-tbl,
+.x-window-default-outer-border-trb
+{ border-bottom-color: #c5d3e4 !important; }
+.x-panel-default-outer-border-r,
+.x-panel-default-outer-border-rl,
+.x-panel-default-outer-border-rb,
+.x-panel-default-outer-border-rbl,
+.x-panel-default-outer-border-tr,
+.x-panel-default-outer-border-trl,
+.x-panel-default-outer-border-trb,
+.x-panel-default-framed-outer-border-r,
+.x-panel-default-framed-outer-border-rl,
+.x-panel-default-framed-outer-border-rb,
+.x-panel-default-framed-outer-border-rbl,
+.x-panel-default-framed-outer-border-tr,
+.x-panel-default-framed-outer-border-trl,
+.x-panel-default-framed-outer-border-trb,
+.x-window-default-outer-border-r,
+.x-window-default-outer-border-rl,
+.x-window-default-outer-border-rb,
+.x-window-default-outer-border-rbl,
+.x-window-default-outer-border-tr,
+.x-window-default-outer-border-trl,
+.x-window-default-outer-border-trb
+{ border-right-color: #c5d3e4 !important; }
+.x-panel-default-outer-border-t,
+.x-panel-default-outer-border-tl,
+.x-panel-default-outer-border-tb,
+.x-panel-default-outer-border-tbl,
+.x-panel-default-outer-border-tr,
+.x-panel-default-outer-border-trl,
+.x-panel-default-outer-border-trb,
+.x-panel-default-framed-outer-border-t,
+.x-panel-default-framed-outer-border-tl,
+.x-panel-default-framed-outer-border-tb,
+.x-panel-default-framed-outer-border-tbl,
+.x-panel-default-framed-outer-border-tr,
+.x-panel-default-framed-outer-border-trl,
+.x-panel-default-framed-outer-border-trb,
+.x-window-default-outer-border-t,
+.x-window-default-outer-border-tl,
+.x-window-default-outer-border-tb,
+.x-window-default-outer-border-tbl,
+.x-window-default-outer-border-tr,
+.x-window-default-outer-border-trl,
+.x-window-default-outer-border-trb,
+.x-accordion-item .x-accordion-hd-sibling-expanded
+{ border-top-color: #c5d3e4 !important; }
+.x-panel-header-default-framed
+{ border: 2px solid #c5d3e4 !important; }
+.x-window-header-default
+{ border-color: #16243d !important; }
+.x-window-header-default,
+.x-window-header-default .x-tool-img,
+.x-window-header-default-top,
+.x-window-header-default-top-mc,
+.x-window-header-default-right,
+.x-window-header-default-right-mc,
+.x-window-header-default-bottom,
+.x-window-header-default-bottom-mc,
+.x-window-header-default-left,
+.x-window-header-default-left-mc,
+.x-window-header-default-collapsed-top,
+.x-window-header-default-collapsed-top-mc,
+.x-window-header-default-collapsed-right,
+.x-window-header-default-collapsed-right-mc,
+.x-window-header-default-collapsed-bottom,
+.x-window-header-default-collapsed-bottom-mc,
+.x-window-header-default-collapsed-left,
+.x-window-header-default-collapsed-left-mc
+{ background-color: #16243d !important; }
+.x-boundlist-selected
+{ background: #1a4f8b !important; }
+.x-boundlist-selected
+{ border-color: #1a4f8b !important; }
+.x-ssm-extender-mask
+{ border: 1px dotted #0b5cab !important; }
+.x-accordion-hd .x-tool-tool-el
+{ color: #143d6b !important; }
+.x-box-scroller-tab-bar-default
+{ background-color: #c5d3e4 !important; }
+
+
+/* ═══ 2. 그리드 ════════════════════════════════════════════════════════
+   R3 .det-table 대응 */
+
+.x-grid-header-ct{
+	background-color:var(--hs-grid-head-bg) !important;
+	border-color:var(--hs-grid-head-bd) !important;
+	border-bottom-color:var(--hs-grid-head-bd) !important;
+}
+.x-column-header{
+	border-right-color:var(--hs-grid-head-bd) !important;
+	color:var(--hs-grid-head-tx) !important;
+	font-weight:700 !important;
+}
+.x-column-header-over,
+.x-column-header-open,
+.x-column-header-sort-ASC,
+.x-column-header-sort-DESC{ background-color:var(--hs-grid-head-over) !important; }
+.x-column-header-open .x-column-header-trigger,
+.x-column-header-trigger{
+	background-color:var(--hs-grid-head-over) !important;
+	border-left-color:var(--hs-grid-head-bd) !important;
+}
+
+.x-grid-cell{ border-color:var(--hs-cell-bd) !important; }
+.x-grid-item{ color:var(--hs-cell-tx); font-weight:400; }
+.x-grid-item-alt{ background-color:var(--hs-row-alt) !important; }
+.x-grid-item-over{
+	background-color:var(--hs-row-over) !important;
+	color:var(--hs-grid-head-tx) !important;
+}
+.x-grid-item-selected{
+	background-color:var(--hs-row-sel) !important;
+	color:var(--hs-blue-d) !important;
+}
+
+/* ═══ 3. 툴바 ══════════════════════════════════════════════════════════
+   R3 .det-toolbar 대응 */
+
+.x-toolbar-default{
+	background-color:#f0f3f7 !important;
+	border-color:var(--hs-line) !important;
+}
+
+/* ═══ 4. 버튼 ══════════════════════════════════════════════════════════
+   Triton은 framed 버튼이라 표면색이 -mc(middle-center) 셀에 있다. */
+
+.x-btn-default-small-mc,
+.x-btn-default-medium-mc,
+.x-btn-default-large-mc,
+.x-btn-grid-cell-small-mc,
+.x-btn.x-btn-disabled .x-btn-default-small-mc,
+.x-btn.x-btn-disabled .x-btn-default-medium-mc,
+.x-btn.x-btn-disabled .x-btn-default-large-mc{ background-color:var(--hs-blue) !important; }
+
+.x-btn-default-small,
+.x-btn-default-medium,
+.x-btn-default-large{ border-color:var(--hs-blue-d) !important; }
+
+.x-btn-over .x-btn-default-small-mc,
+.x-btn-over .x-btn-default-medium-mc,
+.x-btn-over .x-btn-default-large-mc,
+.x-btn-over .x-btn-grid-cell-small-mc{ background-color:var(--hs-blue-d) !important; }
+
+.x-btn-over.x-btn-default-small,
+.x-btn-over.x-btn-default-medium,
+.x-btn-over.x-btn-default-large{
+	background-color:var(--hs-blue-d) !important;
+	border-color:var(--hs-blue-d) !important;
+}
+
+/* 툴바 버튼 — R3 .btn.ghost 느낌(흰 바탕 / 파랑 호버) */
+.x-btn-default-toolbar-small-mc,
+.x-btn-default-toolbar-medium-mc,
+.x-btn-default-toolbar-large-mc{ background-color:#fff !important; }
+.x-btn-default-toolbar-small,
+.x-btn-default-toolbar-medium,
+.x-btn-default-toolbar-large{ border-color:var(--hs-field) !important; }
+.x-btn-over .x-btn-default-toolbar-small-mc,
+.x-btn-over .x-btn-default-toolbar-medium-mc,
+.x-btn-over .x-btn-default-toolbar-large-mc,
+.x-btn-over .x-btn-plain-toolbar-small-mc,
+.x-btn-over .x-btn-plain-toolbar-medium-mc,
+.x-btn-over .x-btn-plain-toolbar-large-mc{ background-color:#eef4fb !important; }
+.x-btn-over.x-btn-default-toolbar-small,
+.x-btn-over.x-btn-default-toolbar-medium,
+.x-btn-over.x-btn-default-toolbar-large{
+	background-color:#eef4fb !important;
+	border-color:#a9c8ef !important;
+}
+
+/* ═══ 5. 폼 필드 ═══════════════════════════════════════════════════════
+   R3 .fld input / .det-search input 대응 */
+
+.x-form-trigger-wrap-default{ border-color:var(--hs-field) !important; }
+.x-form-trigger-wrap-default.x-form-trigger-wrap-focus{ border-color:var(--hs-hblue) !important; }
+.x-form-trigger-wrap-default.x-form-trigger-wrap-invalid{ border-color:var(--hs-red) !important; }
+.x-form-file-wrap .x-form-trigger-wrap .x-form-text{ border-color:var(--hs-field) !important; }
+.x-form-text-default{ color:var(--hs-txt) !important; }
+.x-form-item-label-default{ color:#46546b !important; font-weight:600 !important; }
+
+/* 콤보 드롭다운 */
+.x-boundlist{ border-color:var(--hs-grid-head-bd) !important; }
+.x-boundlist-item-over{ background-color:var(--hs-row-over) !important; }
+
+/* ═══ 6. 패널 헤더 ═════════════════════════════════════════════════════
+   R3 .listcard .lhead 대응. 배경을 밝게 바꾸므로 제목 색도 함께 뒤집는다. */
+
+.x-panel-header-default,
+.x-panel-header-default-vertical{
+	background-color:var(--hs-head-bg) !important;
+	background-image:none !important;
+	border-color:var(--hs-grid-head-bd) !important;
+}
+.x-panel-header-default-framed-top-mc,
+.x-panel-header-default-framed-right-mc,
+.x-panel-header-default-framed-bottom-mc,
+.x-panel-header-default-framed-left-mc,
+.x-panel-header-default-framed-collapsed-top-mc,
+.x-panel-header-default-framed-collapsed-right-mc,
+.x-panel-header-default-framed-collapsed-bottom-mc,
+.x-panel-header-default-framed-collapsed-left-mc{ background-color:var(--hs-head-bg) !important; }
+.x-panel-header-default .x-tool-tool-el,
+.x-panel-header-default-framed .x-tool-tool-el{ background-color:var(--hs-head-bg) !important; }
+
+.x-panel-header-title-default,
+.x-panel-header-title-default-framed{
+	color:var(--hs-blue-d) !important;
+	font-weight:700 !important;
+}
+.x-panel-header-default .x-tool-img{ color:var(--hs-blue-d) !important; }
+
+/* 윈도우(팝업) 헤더 — R3 .wf-dh 대응: 네이비 + 흰 제목 */
+.x-window-header-title-default{ color:#ffffff !important; font-weight:700 !important; }
+.x-window-header-default .x-tool-img{ color:#c7d2e3 !important; }
+
+/* ═══ 7. 탭 ════════════════════════════════════════════════════════════
+   R3 .det-inner-tabs / .det-tab 대응.
+   탭바를 밝게 바꾸므로 비활성 탭 글자색도 함께 뒤집는다. */
+
+.x-tab-bar-default,
+.x-box-scroller-tab-bar-default{ background-color:var(--hs-bg) !important; }
+/* R3의 파란 밑줄. border 대신 inset shadow로 그려 탭바 높이를 건드리지 않는다. */
+.x-tab-bar-default{ box-shadow:inset 0 -2px 0 var(--hs-hblue) !important; }
+.x-tab-inner-default{ color:#5b6880 !important; }
+.x-box-scroller-tab-bar-default{ color:#5b6880 !important; opacity:1 !important; }
+.x-tab.x-tab-active.x-tab-default{
+	background-color:#fff !important;
+	border-color:#fff !important;
+}
+.x-tab.x-tab-active.x-tab-default .x-tab-inner-default,
+.x-tab.x-tab-active.x-tab-default .x-tab-icon-el{
+	color:var(--hs-hblue) !important;
+	font-weight:700 !important;
+}
+.x-tab-over.x-tab-default .x-tab-inner-default{ color:var(--hs-blue-d) !important; }
+
+/* ═══ 8. 필드셋 ════════════════════════════════════════════════════════
+   R3 .sec-h 대응 */
+
+.x-fieldset-header-default>.x-fieldset-header-text{
+	color:var(--hs-navy) !important;
+	font-weight:700 !important;
+}
+.x-fieldset-header-tool-default>.x-tool-toggle{ color:var(--hs-hblue) !important; }
+
+/* ═══ 9. 메뉴 트리 (프레임 좌측) ═══════════════════════════════════════
+   R3 사이드바 대응: 네이비 배경 · 밝은 글자 · 선택 시 좌측 파란 띠.
+   .mentTree / .mentTree2 는 MainView.js 에서 cls 로 붙여둔 훅이며
+   지금까지 정의된 CSS가 없어 비어 있었다.
+   프레임(frame.jsp)이 이 파일을 로드해야 적용된다. */
+
+.mentTree, .mentTree2,
+.mentTree .x-panel-body, .mentTree2 .x-panel-body,
+.mentTree .x-tree-view, .mentTree2 .x-tree-view,
+.mentTree .x-grid-view, .mentTree2 .x-grid-view{
+	background-color:var(--hs-side-bg) !important;
+	border-color:var(--hs-navy3) !important;
+}
+/* 노드 */
+.mentTree .x-grid-item, .mentTree2 .x-grid-item{
+	background-color:transparent !important;
+	color:var(--hs-side-tx) !important;
+}
+.mentTree .x-grid-cell, .mentTree2 .x-grid-cell{
+	background-color:transparent !important;
+	border-color:transparent !important;
+}
+.mentTree .x-grid-cell-inner, .mentTree2 .x-grid-cell-inner{
+	color:var(--hs-side-tx) !important;
+	border-left:3px solid transparent;
+}
+/* 호버 / 선택 */
+.mentTree .x-grid-item-over, .mentTree2 .x-grid-item-over,
+.mentTree .x-grid-item-over .x-grid-cell, .mentTree2 .x-grid-item-over .x-grid-cell{
+	background-color:var(--hs-side-over) !important;
+	color:#fff !important;
+}
+.mentTree .x-grid-item-selected, .mentTree2 .x-grid-item-selected,
+.mentTree .x-grid-item-selected .x-grid-cell, .mentTree2 .x-grid-item-selected .x-grid-cell{
+	background-color:var(--hs-side-over) !important;
+	color:#fff !important;
+}
+.mentTree .x-grid-item-selected .x-grid-cell-inner,
+.mentTree2 .x-grid-item-selected .x-grid-cell-inner{
+	border-left-color:var(--hs-hblue);
+	font-weight:600;
+}
+/* 아이콘 / 화살표 */
+.mentTree .x-tree-icon, .mentTree2 .x-tree-icon,
+.mentTree .x-tree-expander, .mentTree2 .x-tree-expander,
+.mentTree .x-tree-elbow-plus, .mentTree2 .x-tree-elbow-plus,
+.mentTree .x-tree-elbow-end-plus, .mentTree2 .x-tree-elbow-end-plus{
+	color:#7e8db0 !important;
+}
+.mentTree .x-grid-item-over .x-tree-icon,
+.mentTree .x-grid-item-selected .x-tree-icon,
+.mentTree2 .x-grid-item-over .x-tree-icon,
+.mentTree2 .x-grid-item-selected .x-tree-icon{ color:#4d8fd6 !important; }
+/* 트리를 감싼 패널 헤더/탭도 어둡게 맞춘다 */
+.mentTree .x-panel-header-default, .mentTree2 .x-panel-header-default{
+	background-color:var(--hs-navy2) !important;
+	border-color:var(--hs-navy3) !important;
+}
+.mentTree .x-panel-header-title-default, .mentTree2 .x-panel-header-title-default{
+	color:#fff !important;
+}
+
+/* ═══ 10. 폰트 ═════════════════════════════════════════════════════════
+   R3와 동일한 스택. '현대하모니L'이 설치된 PC에서는 그 폰트로,
+   아니면 Malgun Gothic 으로 폴백된다.
+
+   ※ 주의: 테마 기본 폰트(AGOTHIC14)와 글자 폭이 다르다. 폭이 고정된
+     그리드 컬럼에서 텍스트가 잘릴 수 있으니 대표 화면을 확인할 것.
+     되돌리려면 이 블록만 주석 처리하면 된다.
+   ※ 아이콘 폰트(FontAwesome / ExtJS)를 쓰는 클래스는 제외했다.
+     포함시키면 아이콘이 네모로 깨진다. */
+
+.x-body,
+.x-grid-item, .x-grid-cell-inner, .x-column-header, .x-column-header-text,
+.x-btn-inner, .x-toolbar-text,
+.x-form-text, .x-form-item-label, .x-form-display-field, .x-form-cb-label,
+.x-form-field, .x-form-textarea,
+.x-tab-inner, .x-panel-header-title, .x-window-header-title-default,
+.x-fieldset-header-text, .x-boundlist-item, .x-menu-item-text,
+.x-title-text, .x-message-box .x-window-body, .x-tip-body{
+	font-family:'현대하모니L','HyundaiHarmonyL','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   11. 기존 프로젝트 클래스 — 클래스명·크기 그대로 유지
+       뷰 코드에서 iconCls로 직접 참조하므로 이름을 바꾸면 아이콘이 사라진다.
+       (blue-btn 408회 · grid-excel-btn 303회 · grid-del-btn 215회 ·
+        grid-add-btn 183회 · x-change-cell 171회 · grid-save-btn 98회 …)
+       색상만 R3 팔레트로 정렬했다.
+
+       이 블록은 var() 대신 리터럴 hex를 쓴다. IE11은 CSS 변수를 지원하지
+       않는데, 위 구간들은 변수가 죽어도 '기존 테마 모습'으로 남을 뿐이지만
+       여기는 변수가 죽으면 아이콘·버튼 색이 아예 사라지기 때문이다.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.grid-new-btn {
+	color: #495057;
+	font-size: 22px;
+	margin-left: -3px;
+}
+.grid-add-btn {
+	color: #1f9d57;
+	font-size: 22px;
+	margin-left: -3px;
+}
+.grid-del-btn {
+	color: #d33a3a;
+	font-size: 22px;
+	margin-left: -3px;
+}
+.grid-normal-btn {
+	font-size: 24px;
+	margin-left: -3px;
+	color: #424242;
+}
+.grid-save-btn {
+	color: #0b5cab;
+	font-size: 23px;
+	margin-left: -3px;
+}
+.grid-print-btn {
+	color: #e8722d;
+	font-size: 21px;
+	margin-left: -3px;
+}
+.grid-excel-btn {
+	color: #1d7a44;
+	font-size: 23px;
+	margin-left: -3px;
+}
+.grid-pic-btn {
+	color: #d33a3a;
+	font-size: 23px;
+	margin-left: -3px;
+}
+.grid-refresh-btn {
+	color: #e8a33d;
+	font-size: 23px;
+	margin-left: -3px;
+}
+
+/* 그리드 글자 색상 */
+.x-grid-item {
+	font-weight: 400;
+}
+
+.color-change .x-change-cell {
+	color: #1f9d57;
+	font-weight: 600;
+}
+
+.blue-btn .x-btn-inner {
+	color: #0b5cab !important;
+	font-weight: 600;
+	font-size: 13px;
+}

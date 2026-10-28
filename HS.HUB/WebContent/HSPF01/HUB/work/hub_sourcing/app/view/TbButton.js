@@ -1,0 +1,94 @@
+/*
+ * 소싱센터 상단 툴바
+ *   상태에 따라 활성/비활성이 바뀌는 버튼은 MyGridController 가 제어한다.
+ */
+Ext.define('HUB_SOURCING.view.TbButton', {
+    extend: 'Ext.toolbar.Toolbar',
+    alias: 'widget.toolbarBtn',
+
+    requires: [
+        'Ext.container.Container',
+        'Ext.button.Button'
+    ],
+
+    cls: 'hub-toolbar',
+
+    items: [
+        {
+            xtype: 'component',
+            cls: 'hub-page-title',
+            html: '소싱 요청<span class="hub-sub">기술팀 소싱요청 등록 및 승인요청</span>'
+        },
+        { xtype: 'container', flex: 1 },
+        {
+            xtype: 'button',
+            id: 'selBtn',
+            margin: '0 3 0 0',
+            width: 80,
+            glyph: 'xf002@FontAwesome',
+            text: '조회'
+        },
+        {
+            xtype: 'button',
+            id: 'newBtn',
+            margin: '0 3 0 0',
+            width: 80,
+            cls: 'hub-btn-primary',
+            glyph: 'xf055@FontAwesome',
+            text: '신규'
+        },
+        {
+            xtype: 'button',
+            id: 'editBtn',
+            margin: '0 3 0 0',
+            width: 80,
+            disabled: true,
+            glyph: 'xf044@FontAwesome',
+            text: '수정'
+        },
+        {
+            xtype: 'button',
+            id: 'delBtn',
+            margin: '0 3 0 0',
+            width: 80,
+            disabled: true,
+            glyph: 'xf056@FontAwesome',
+            text: '삭제'
+        },
+        {
+            xtype: 'button',
+            id: 'submitBtn',
+            margin: '0 3 0 0',
+            width: 100,
+            disabled: true,
+            cls: 'hub-btn-ok',
+            glyph: 'xf1d8@FontAwesome',
+            text: '승인요청'
+        },
+        {
+            xtype: 'button',
+            id: 'cancelBtn',
+            margin: '0 3 0 0',
+            width: 100,
+            disabled: true,
+            glyph: 'xf0e2@FontAwesome',
+            text: '요청취소'
+        },
+        {
+            xtype: 'button',
+            id: 'clrBtn',
+            margin: '0 3 0 0',
+            width: 80,
+            glyph: 'xf011@FontAwesome',
+            text: '초기화'
+        },
+        {
+            xtype: 'button',
+            id: 'clsBtn',
+            margin: '0 3 0 0',
+            width: 80,
+            glyph: 'xf00d@FontAwesome',
+            text: '닫기'
+        }
+    ]
+});

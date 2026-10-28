@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>화승 HUB — 통합 소싱 플랫폼 (DEMO)</title>
+<style>
+:root{
+  --font:'현대하모니L','HyundaiHarmonyL','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;
+  --navy:#16243d;--navy2:#1d2f4d;--blue:#1a4f8b;--blue-d:#143d6b;
+  --hblue:#0b5cab;--line:#e3e8ef;--bg:#eef1f5;--card:#ffffff;
+  --txt:#2a3344;--muted:#74819a;--green:#1f9d57;--amber:#e8a33d;
+  --red:#d33a3a;--orange:#e8722d;--yellow:#fff3c4;--field:#ced7e3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:var(--font);height:100%}
+body{background:var(--bg);color:var(--txt);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:var(--font)}
+a{text-decoration:none;color:inherit}
+
+/* ── HEADER ── */
+header{height:56px;background:#fff;border-bottom:2px solid var(--hblue);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50;gap:16px}
+.logo{font-weight:700;font-size:19px;color:var(--hblue);letter-spacing:1.5px;white-space:nowrap}
+.htitle{font-weight:700;font-size:19px;color:var(--hblue);letter-spacing:.5px}
+.huser{display:flex;align-items:center;gap:12px;color:#3a4760;font-size:13px;white-space:nowrap}
+.huser .ico{width:22px;height:22px;border:1.5px solid #9fb0c9;border-radius:50%;display:inline-block;flex-shrink:0}
+.logout{color:#9fb0c9;cursor:pointer;font-size:12px}
+.logout:hover{color:var(--red)}
+
+/* ── SHELL ── */
+.shell{display:flex;min-height:calc(100vh - 56px - 40px)}
+
+/* ── SIDEBAR ── */
+aside{width:220px;background:var(--navy);color:#c7d2e3;display:flex;flex-direction:column;flex-shrink:0}
+.smode{padding:18px 20px;border-bottom:1px solid #2a3a57}
+.smode .lbl{font-size:10px;letter-spacing:2px;color:#7e8db0;text-transform:uppercase}
+.smode .val{font-size:14px;font-weight:600;color:#fff;margin-top:6px;display:flex;align-items:center;gap:8px}
+.smode .val .shield{color:#4d8fd6}
+nav{padding:10px 0;flex:1}
+.nav-item{display:flex;align-items:center;gap:11px;padding:12px 22px;cursor:pointer;font-size:13.5px;border-left:3px solid transparent;transition:.15s}
+.nav-item:hover{background:#1d2f4d;color:#fff}
+.nav-item.active{background:#1d2f4d;color:#fff;border-left-color:var(--hblue);font-weight:600}
+.nav-item .ni{width:18px;text-align:center;opacity:.85;flex-shrink:0}
+.simbox{padding:16px 20px;border-top:1px solid #2a3a57}
+.simbox .lbl{font-size:11px;color:#8190b3;margin-bottom:7px;text-transform:uppercase;letter-spacing:1px}
+.simbox select{width:100%;padding:8px 10px;background:#0f1a2e;color:#fff;border:1px solid #33486b;border-radius:5px;font-size:12.5px;cursor:pointer}
+.copyr{padding:12px 20px;font-size:10px;color:#5f6f93}
+
+/* ── MAIN + TABS ── */
+.main-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:flex-end;background:#dde3ec;border-bottom:2px solid var(--hblue);padding:0 8px 0 8px;overflow-x:auto;min-height:36px;gap:2px;flex-shrink:0}
+.tab-bar::-webkit-scrollbar{height:4px}
+.tab-bar::-webkit-scrollbar-thumb{background:#9fb0c9;border-radius:2px}
+.tab-home{padding:8px 10px;color:#7e8db0;cursor:pointer;font-size:15px;display:flex;align-items:center;align-self:center;margin-right:4px;flex-shrink:0}
+.tab-home:hover{color:var(--hblue)}
+.tab-item{display:inline-flex;align-items:center;gap:6px;padding:7px 13px 6px;background:#cdd5e1;border:1px solid #bbc5d4;border-bottom:none;border-radius:5px 5px 0 0;cursor:pointer;font-size:12.5px;color:#46546b;white-space:nowrap;max-width:220px;transition:.1s;flex-shrink:0;align-self:flex-end}
+.tab-item:hover{background:#d8e0ea;color:#26303f}
+.tab-item.active{background:#fff;color:var(--blue-d);font-weight:600;border-color:var(--line);position:relative;z-index:1}
+.tab-label{overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.tab-x{font-size:11px;color:#9aabb8;cursor:pointer;padding:1px 4px;border-radius:3px;line-height:1;flex-shrink:0}
+.tab-x:hover{background:rgba(0,0,0,.12);color:var(--red)}
+
+/* Content */
+main{flex:1;padding:24px 32px;overflow-y:auto;overflow-x:hidden}
+
+/* ── PAGE ELEMENTS ── */
+.page-title{font-size:19px;font-weight:700;color:var(--blue-d);margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{background:var(--blue);color:#fff;border:none;padding:8px 16px;border-radius:5px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:var(--blue-d);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.sm{padding:5px 11px;font-size:12px}
+.btn.red{background:var(--red)}.btn.red:hover{background:#b32d2d}
+.btn.green{background:var(--green)}.btn.green:hover{background:#178246}
+.btn.grey{background:#dde3ec;color:#46546b}.btn.grey:hover{background:#cdd5e1}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}.btn.ghost:hover{background:#eef4fb}
+.btn.amber{background:var(--amber);color:#fff}.btn.amber:hover{background:#c88830}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.intel{border-left:4px solid var(--blue);padding:18px 22px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.intel h3{font-size:14px;color:var(--blue-d);margin-bottom:10px;display:flex;align-items:center;gap:8px;font-weight:700}
+.intel p{color:#56627a;line-height:1.7;font-size:13px}
+.intel .ibody{flex:1}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid var(--line);border-top:3px solid var(--hblue);border-radius:8px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stat .lab{font-size:13px;color:#5b6880;font-weight:500}
+.stat .num{font-size:30px;font-weight:700;color:var(--navy);margin-top:8px}
+.stat .em{font-size:22px;opacity:.4}
+
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.listcard{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.listcard .lhead{background:#f6f8fb;border-bottom:1px solid var(--line);padding:13px 18px;font-weight:700;color:var(--blue-d);font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.lhead .more{font-size:12px;color:var(--muted);font-weight:500;cursor:pointer;text-decoration:underline}
+.lrow{padding:13px 18px;border-bottom:1px solid #eef1f5;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;cursor:pointer;transition:.1s}
+.lrow:last-child{border-bottom:none}
+.lrow:hover{background:#f0f4fb}
+.lrow .lt{font-weight:600;color:#26303f;font-size:13px}
+.lrow .ls{font-size:12px;color:var(--muted);margin-top:3px}
+.lrow .ld{font-size:12px;color:#5c6982;margin-top:5px;line-height:1.5}
+
+.badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;white-space:nowrap;display:inline-block}
+.b-wait{background:var(--yellow);color:#9a6b00}
+.b-eval{background:#dbe8fb;color:#1f5aa8}
+.b-urgent{background:var(--red);color:#fff}
+.b-prior{background:var(--orange);color:#fff}
+.b-normal{background:#e6eaf0;color:#5b6880}
+.b-done{background:#eafaf0;color:#1f9d57;border:1px solid #bce8cd}
+.stat-tag{font-size:11px;color:var(--muted)}
+
+/* Proposal cards */
+.prop{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin-bottom:18px;display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:start}
+.prop h4{font-size:15px;color:var(--blue-d);margin-bottom:6px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.prop .meta{font-size:12px;color:var(--muted);margin-bottom:12px}
+.prop .desc{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:13px;color:#4a5872;line-height:1.65;min-height:60px;font-size:13px}
+.docs{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.doc{font-size:12px;padding:6px 10px;border:1px solid var(--field);border-radius:5px;background:#f3f7fc;color:#3a4862}
+.doc.on{background:#e7f1ff;border-color:#a9c8ef;color:#1f5aa8;font-weight:600}
+.doc.off{color:#9aa6b8}
+
+.aibox{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:#fcfdff}
+.aibox h5{font-size:13px;color:#b5341f;margin-bottom:10px;display:flex;align-items:center;gap:6px;font-weight:700}
+.ai-wait{background:#f6f8fb;border:1px dashed var(--field);border-radius:6px;padding:24px;text-align:center;color:#9aa6b8;font-size:13px}
+.ai-res{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-size:12.5px;line-height:1.85;color:#3a4759}
+.ai-fb{margin-top:10px;border-top:1px dashed #d7dee8;padding-top:10px}
+.ai-fb .fl{font-size:11px;color:var(--muted)}
+.ai-fb .fv{font-size:12px;color:#2a3a52;margin-top:3px}
+.ta{width:100%;border:1px solid var(--field);border-radius:5px;padding:9px 10px;font-size:13px;margin-top:10px;resize:vertical;min-height:64px}
+.ai-act{display:flex;gap:8px;margin-top:10px}
+
+/* Sourcing grid */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.src-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;cursor:pointer;transition:.15s}
+.src-card:hover{border-color:var(--hblue);box-shadow:0 4px 14px rgba(11,92,171,.1);transform:translateY(-2px)}
+.src-card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.src-card .date{font-size:12px;color:var(--muted)}
+.src-card h4{font-size:14px;font-weight:700;color:var(--blue-d);margin-bottom:8px;line-height:1.4}
+.src-card .body{background:#f6f8fb;border:1px solid var(--line);border-radius:5px;padding:11px;color:#4a5872;line-height:1.6;font-size:12.5px;flex:1;margin-bottom:12px}
+.src-card .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+.src-card .st{font-size:12.5px;color:#5b6880}
+.src-card .acts{display:flex;gap:6px}
+
+/* Supplier grid */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.sup{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px}
+.sup .sh{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.sup .av{width:40px;height:40px;border-radius:8px;background:#eaf1fb;color:var(--hblue);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sup .sn{font-weight:700;font-size:14px;color:#26303f;line-height:1.3}
+.sup .loc{font-size:11.5px;color:var(--muted);margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.tag{font-size:11px;background:#eef2f7;border:1px solid #dde4ee;color:#46546b;padding:3px 7px;border-radius:4px}
+.fin{display:flex;justify-content:space-between;margin-bottom:12px}
+.fin .fl{font-size:11px;color:var(--muted)}
+.fin .fv{font-size:14px;font-weight:700;margin-top:2px}
+.fin .fv.b{color:var(--hblue)}
+.det-btn{width:100%;border:1px solid var(--line);background:#fafbfd;border-radius:5px;padding:8px;font-size:12.5px;color:#46546b;cursor:pointer;text-align:center}
+.det-btn:hover{background:#eef2f7}
+
+/* Workflow */
+.wf-legend{display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.wf-leg{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5b6880}
+.wf-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.wf-track{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;margin-bottom:4px}
+.wf-step{min-width:190px;flex:1;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;transition:.15s}
+.wf-step:hover{box-shadow:0 4px 14px rgba(20,60,110,.12);transform:translateY(-2px)}
+.wf-step.active{border-color:var(--hblue);box-shadow:0 4px 14px rgba(20,60,110,.18)}
+.wf-step .sh{padding:11px 14px;color:#fff;font-weight:700;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.wf-step .ph{font-size:10px;opacity:.85;font-weight:500}
+.wf-step .sb{padding:11px 14px}
+.wf-step .sb .ttl{font-weight:600;font-size:12.5px;color:#26303f;margin-bottom:6px}
+.wf-step .sb .li{font-size:11.5px;color:#5b6880;line-height:1.7;white-space:pre-line}
+.stage1 .sh{background:#1f6fb2}.stage2 .sh{background:#2585c4}
+.stage3 .sh{background:#1f9d57}.stage4 .sh{background:#27a866}
+.stage5 .sh{background:#e8722d}.stage6 .sh{background:#d33a3a}
+.wf-detail{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:14px}
+.wf-dh{background:var(--navy);color:#fff;padding:13px 20px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wf-dh .pill{background:#2a3a57;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:400}
+.wf-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.wf-cell{padding:13px 18px;border-right:1px solid #eef1f5;border-bottom:1px solid #eef1f5}
+.wf-cell .cl{font-size:11px;color:var(--hblue);font-weight:700;letter-spacing:.4px;margin-bottom:6px;text-transform:uppercase}
+.wf-cell .cv{font-size:12px;color:#3a4759;line-height:1.7;white-space:pre-line}
+.wf-roles{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #eef1f5;background:#f9fbfe}
+.wf-role{padding:12px 18px;border-right:1px solid #eef1f5}
+.wf-role .rl{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px}
+.wf-role .rv{font-size:12px;color:#5b6880;line-height:1.7;white-space:pre-line}
+
+/* Modal */
+.ov{position:fixed;inset:0;background:rgba(22,36,61,.55);display:none;align-items:flex-start;justify-content:center;z-index:150;padding:30px 20px;overflow-y:auto}
+.ov.show{display:flex}
+.modal{background:#fff;border-radius:10px;width:100%;max-width:1080px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;margin:auto}
+.modal.wide{max-width:1180px}
+.mbar{background:#f3f6fa;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mbar-title{margin-left:auto;font-weight:700;color:var(--navy);font-size:13.5px}
+.mtabs{display:flex;border-bottom:1px solid var(--line);background:#fff;overflow-x:auto}
+.mtab{padding:11px 22px;font-size:13px;color:#5b6880;cursor:pointer;border-bottom:3px solid transparent;font-weight:500;white-space:nowrap}
+.mtab.active{color:var(--blue);border-bottom-color:var(--blue);background:#f7faff;font-weight:700}
+.mbody{padding:22px 26px;max-height:65vh;overflow-y:auto}
+.mfoot{padding:12px 20px;border-top:1px solid var(--line);background:#f7f9fc;display:flex;justify-content:flex-end;gap:8px}
+
+/* Form elements */
+.sec{margin-bottom:20px}
+.sec-h{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:11px;padding-left:4px;border-left:3px solid var(--hblue)}
+.sec-h.sub{font-weight:600;color:#46546b;border-left-color:#aab6c8;font-size:12px;margin-top:5px}
+.frow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px;margin-bottom:10px}
+.frow.c3{grid-template-columns:repeat(3,1fr)}
+.frow.c2{grid-template-columns:repeat(2,1fr)}
+.frow.c1{grid-template-columns:1fr}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld.full{grid-column:1/-1}
+.fld.span2{grid-column:span 2}
+.fld label{font-size:12px;color:#46546b;font-weight:600}
+.fld input,.fld select,.fld textarea{border:1px solid var(--field);border-radius:5px;padding:7px 9px;font-size:13px;background:#fff;width:100%}
+.fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:var(--hblue);box-shadow:0 0 0 2px rgba(11,92,171,.12)}
+.fld textarea{min-height:70px;resize:vertical}
+.docrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #eef1f5;flex-wrap:wrap}
+.docrow label{font-weight:700;color:var(--navy);font-size:13px;width:70px}
+.docrow input{flex:0 0 200px;background:#fff7e0;border:1px solid #e6cf8a;border-radius:5px;padding:7px 9px;font-size:13px}
+.basegrid{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:start}
+.logobox{border:1px solid var(--line);border-radius:8px;padding:14px;background:#fafbfd}
+.logobox .lh{font-size:12px;color:#46546b;font-weight:600;margin-bottom:8px}
+.logodrop{border:2px dashed var(--field);border-radius:6px;height:100px;display:flex;align-items:center;justify-content:center;background:#fff;flex-direction:column;gap:6px}
+.logodrop .hint{font-size:11px;color:#9aa6b8}
+
+/* Eval table */
+.eval-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px}
+.eval-tbl th{background:#eef2f7;border:1px solid #d4ddea;padding:8px;font-weight:700;color:#3a4862;text-align:center}
+.eval-tbl td{border:1px solid #e1e8f0;padding:8px;text-align:center;color:#3a4759}
+.eval-tbl td.l{text-align:left}
+.stg{display:inline-flex;align-items:center;gap:5px;cursor:pointer;padding:3px 7px;border-radius:4px;transition:.12s}
+.stg:hover{background:#eef4fb}
+.stg .ar{color:#9fb0c9;font-size:11px}
+.stg.done .dot{color:var(--green)}
+.stg .dot{font-size:11px;color:#c2cbd9}
+
+/* Act cards */
+.act-card{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:12px;background:#fcfdff}
+.act-card h6{font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.act-card p{font-size:12px;color:#5b6880;line-height:1.6;margin-bottom:8px}
+.act-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filebox{flex:1;min-width:140px;border:1px dashed var(--field);border-radius:5px;padding:8px 10px;font-size:12px;color:#74819a;background:#fff}
+
+/* Sourcing detail (ERP style) */
+.det-wrap{display:flex;flex-direction:column;height:100%}
+.det-toolbar{background:#f0f3f7;border-bottom:1px solid var(--line);padding:8px 16px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.det-search{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-bottom:14px}
+.det-search .s-title{font-size:12px;font-weight:700;color:#46546b;margin-bottom:10px;border:1px solid var(--line);display:inline-block;padding:2px 8px;border-radius:3px}
+.det-search .s-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.det-search .s-label{font-size:12.5px;color:#46546b;font-weight:600;white-space:nowrap}
+.det-search input,.det-search select{border:1px solid var(--field);border-radius:4px;padding:6px 9px;font-size:12.5px;height:32px}
+.det-search .s-sep{color:#9fb0c9}
+.det-inner-tabs{display:flex;border-bottom:2px solid var(--hblue);margin-bottom:0;background:#eef1f5}
+.det-tab{padding:9px 20px;font-size:13px;color:#5b6880;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;font-weight:500;white-space:nowrap;transition:.1s}
+.det-tab.active{color:var(--hblue);border-bottom-color:var(--hblue);background:#fff;font-weight:700}
+.det-tab:hover:not(.active){background:#e4e9f0}
+.det-body{background:#fff;border:1px solid var(--line);border-top:none;padding:16px}
+.det-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.det-table th{background:#dce6f1;border:1px solid #c5d3e4;padding:8px 10px;font-weight:700;color:#26303f;text-align:center;white-space:nowrap}
+.det-table td{border:1px solid #e1e8f0;padding:8px 10px;color:#3a4759;text-align:center}
+.det-table td.l{text-align:left}
+.det-table tr:hover td{background:#f5f8fc}
+.det-table tr:nth-child(even) td{background:#fafbfd}
+.det-table tr:nth-child(even):hover td{background:#f0f4fb}
+.chk{width:14px;height:14px;cursor:pointer}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:7px;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;transform:translateY(12px);transition:.25s;z-index:200;max-width:360px;line-height:1.5}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Footer */
+footer{padding:10px 28px;font-size:11.5px;color:#8a96aa;display:flex;justify-content:space-between;border-top:1px solid var(--line);background:#fff;flex-shrink:0}
+
+/* Demo flag */
+.demo-flag{display:inline-block;background:#fff3c4;color:#9a6b00;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;vertical-align:middle}
+
+/* Chip / status */
+.chip{display:inline-block;font-size:11px;padding:2px 7px;border-radius:4px;background:#eafaf0;color:#1f9d57;border:1px solid #bce8cd}
+.chip.wait{background:#f1f4f8;color:#74819a;border-color:#dde3ec}
+.chip.reject{background:#fdecea;color:var(--red);border-color:#f5bcb8}
+
+/* Nav badge */
+.nav-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:auto;line-height:1.6}
+
+/* Approval center */
+.appr-list{display:flex;flex-direction:column;gap:0}
+.appr-row{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin-bottom:10px;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:16px;transition:.15s}
+.appr-row:hover{border-color:#9fb0c9;box-shadow:0 2px 8px rgba(20,60,110,.08)}
+.appr-type{font-size:11px;font-weight:700;padding:4px 9px;border-radius:4px;white-space:nowrap;text-align:center}
+.appr-type.proposal{background:#dbe8fb;color:#1f5aa8}
+.appr-type.bid{background:#fff0e0;color:#c06000}
+.appr-type.supplier{background:#e8f5e9;color:#1f7a40}
+.appr-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.appr-acts{display:flex;gap:8px;flex-shrink:0}
+.appr-detail{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:10px;font-size:12.5px;line-height:1.7;color:#3a4759;display:none}
+.appr-detail.open{display:block}
+.appr-row.approved .appr-type{opacity:.6}
+.appr-row.rejected .appr-type{opacity:.5}
+.inbox-empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.inbox-filter{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+
+/* Search bar */
+.search-bar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:18px;flex-wrap:wrap}
+.search-bar input{flex:1;min-width:180px;border:1px solid var(--field);border-radius:5px;padding:7px 10px;font-size:13px}
+.search-bar input:focus{outline:none;border-color:var(--hblue);box-shadow:0 0 0 2px rgba(11,92,171,.12)}
+.search-bar select{border:1px solid var(--field);border-radius:5px;padding:7px 9px;font-size:13px;background:#fff;cursor:pointer}
+.search-bar select:focus{outline:none;border-color:var(--hblue)}
+.s-count{font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* Notification bell */
+.bell-wrap{position:relative;cursor:pointer;flex-shrink:0}
+.bell-wrap .bell-ico{font-size:18px;line-height:1;display:block;padding:4px}
+.bell-badge{position:absolute;top:-2px;right:-4px;background:var(--red);color:#fff;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;line-height:1}
+.notif-panel{position:absolute;top:calc(100% + 10px);right:-10px;width:360px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.18);z-index:300;display:none;overflow:hidden}
+.notif-panel.open{display:block}
+.notif-head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.notif-head .nh-title{font-weight:700;font-size:14px;color:var(--navy)}
+.notif-head .nh-all{font-size:12px;color:var(--hblue);cursor:pointer}
+.notif-list{max-height:360px;overflow-y:auto}
+.notif-item{padding:12px 16px;border-bottom:1px solid #f0f2f6;cursor:pointer;transition:.1s;display:flex;gap:10px;align-items:flex-start}
+.notif-item:hover{background:#f7faff}
+.notif-item.unread{background:#f0f5ff}
+.notif-item.unread:hover{background:#e8f0fc}
+.ni-dot{width:8px;height:8px;border-radius:50%;background:var(--hblue);flex-shrink:0;margin-top:5px}
+.ni-dot.read{background:#dde3ec}
+.ni-body .ni-title{font-size:13px;font-weight:600;color:#26303f;margin-bottom:2px}
+.ni-body .ni-sub{font-size:12px;color:var(--muted);line-height:1.4}
+.ni-body .ni-time{font-size:11px;color:#aab6c8;margin-top:3px}
+.notif-empty{padding:30px;text-align:center;color:var(--muted);font-size:13px}
+
+/* File attachment */
+.file-tag{display:inline-flex;align-items:center;gap:6px;background:#eef4fb;border:1px solid #c0d4ef;border-radius:5px;padding:4px 10px;font-size:12px;color:#1a4f8b;cursor:pointer;margin:3px 2px;transition:.1s}
+.file-tag:hover{background:#dce8f8}
+.file-tag .ft-name{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-tag .ft-x{color:#9fb0c9;font-size:11px;cursor:pointer;padding:0 2px}
+.file-tag .ft-x:hover{color:var(--red)}
+.file-drop{border:2px dashed var(--field);border-radius:6px;padding:16px;text-align:center;background:#fafbfd;cursor:pointer;transition:.15s;font-size:12.5px;color:#74819a}
+.file-drop:hover{border-color:var(--hblue);background:#f0f5ff;color:var(--hblue)}
+.file-drop input[type=file]{display:none}
+
+/* Related sourcing badge on proposals */
+.rel-src{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;background:#fff8e8;border:1px solid #f0d88a;color:#8a5c00;padding:3px 9px;border-radius:4px;cursor:pointer;margin-top:6px}
+.rel-src:hover{background:#fff0c8}
+
+/* Audit log */
+.audit-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f0f2f6;align-items:flex-start;font-size:12.5px}
+.audit-time{color:var(--muted);font-size:11.5px;white-space:nowrap;flex-shrink:0;margin-top:1px}
+.audit-who{font-weight:600;color:var(--hblue);flex-shrink:0;min-width:80px}
+.audit-action{color:#26303f;flex:1;line-height:1.5}
+.audit-target{color:var(--muted);font-size:12px}
+
+/* ── ENTERPRISE ADDITIONS ── */
+/* Nav sections */
+.nav-sec{font-size:10px;color:#5a6a8a;letter-spacing:2px;padding:14px 20px 4px;text-transform:uppercase;font-weight:700;border-top:1px solid #1f2f49;margin-top:4px}
+.nav-sec:first-child{border-top:none;margin-top:0}
+
+/* Workplace */
+.wp-grid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:16px;margin-bottom:20px}
+.wp-card{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.wp-ch{padding:12px 16px;font-size:13px;font-weight:700;color:var(--navy);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.pin-item{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #f0f2f6;cursor:pointer;font-size:13px;color:#26303f;transition:.1s}
+.pin-item:hover{background:#f7faff}
+.pin-item:last-child{border-bottom:none}
+.pin-ico{font-size:13px;color:#74819a;flex-shrink:0}
+.todo-item{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid #f0f2f6;font-size:13px}
+.todo-item:last-child{border-bottom:none}
+.todo-item input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--hblue);flex-shrink:0}
+.todo-item.done span{text-decoration:line-through;color:var(--muted)}
+.note-area{width:100%;border:none;outline:none;resize:none;font-size:13px;color:#3a4759;line-height:1.6;padding:14px;min-height:110px;font-family:var(--font);background:transparent}
+.act-feed{padding:10px 14px;border-bottom:1px solid #f0f2f6;font-size:12px;display:flex;gap:8px;align-items:flex-start}
+.act-feed:last-child{border-bottom:none}
+.act-dot{width:7px;height:7px;border-radius:50%;background:var(--hblue);flex-shrink:0;margin-top:4px}
+
+/* Calendar */
+.cal-nav{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.cal-nav .cal-title{font-size:17px;font-weight:700;color:var(--navy)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.cal-hdr{background:#f6f8fb;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 4px;text-align:center;font-size:12px;font-weight:700;color:#46546b}
+.cal-hdr.sun{color:var(--red)}.cal-hdr.sat{color:var(--hblue)}
+.cal-cell{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px;min-height:78px;cursor:pointer;transition:.1s;vertical-align:top}
+.cal-cell:hover{background:#f5f8ff}
+.cal-cell.today{background:#f0f5ff}
+.cal-cell.other-month .cal-day{color:#c0cad8}
+.cal-day{font-size:12px;font-weight:600;margin-bottom:3px;color:#46546b}
+.cal-day.sun{color:var(--red)}.cal-day.sat{color:var(--hblue)}
+.cal-ev{font-size:11px;border-radius:3px;padding:1px 5px;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+.cal-ev.blue{background:#dce8fb;color:#1a4f8b}
+.cal-ev.red{background:#fdecea;color:var(--red)}
+.cal-ev.green{background:#e8f5e9;color:var(--green)}
+
+/* Chat */
+.chat-wrap{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;height:520px}
+.chat-sb{width:200px;border-right:1px solid var(--line);background:#f6f8fb;flex-shrink:0;display:flex;flex-direction:column}
+.chat-sb-head{padding:12px 14px;font-size:11px;color:#74819a;font-weight:700;letter-spacing:1.5px;border-bottom:1px solid var(--line)}
+.chat-ch-item{padding:10px 14px;cursor:pointer;font-size:13px;color:#46546b;display:flex;align-items:center;gap:7px;transition:.1s}
+.chat-ch-item:hover{background:#eef2f7}
+.chat-ch-item.active{background:#dbe8fb;color:var(--hblue);font-weight:600}
+.ch-badge{background:var(--red);color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;margin-left:auto;line-height:1}
+.chat-main{flex:1;display:flex;flex-direction:column;min-width:0}
+.chat-head{padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.chat-msg{display:flex;gap:10px;align-items:flex-start}
+.chat-msg.me{flex-direction:row-reverse}
+.chat-av{width:32px;height:32px;border-radius:8px;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;background:var(--hblue)}
+.chat-av.tech{background:var(--green)}.chat-av.sup{background:var(--orange)}
+.chat-bubble{max-width:68%;background:#f0f4fb;border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.5;color:#26303f}
+.chat-msg.me .chat-bubble{background:#dbe8fb;color:#1a4f8b}
+.chat-who{font-size:11px;font-weight:600;color:#74819a;margin-bottom:3px}
+.chat-ts{font-size:11px;color:#aab6c8;margin-top:3px}
+.chat-inp{border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;flex-shrink:0}
+.chat-inp input{flex:1;border:1px solid var(--field);border-radius:6px;padding:8px 12px;font-size:13px}
+.chat-inp input:focus{outline:none;border-color:var(--hblue)}
+
+/* Survey */
+.sv-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:14px}
+.sv-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sv-title{font-size:15px;font-weight:700;color:var(--navy)}
+.sv-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.sv-q{margin-bottom:16px}
+.sv-ql{font-size:13.5px;font-weight:600;color:#3a4759;margin-bottom:8px}
+.sv-opt{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;color:#46546b;cursor:pointer}
+.sv-opt input{accent-color:var(--hblue)}
+.sv-bar-wrap{display:flex;align-items:center;gap:10px;margin-bottom:5px;font-size:12px}
+.sv-bar{flex:1;height:8px;background:#eef1f5;border-radius:4px;overflow:hidden}
+.sv-bar-fill{height:100%;background:var(--hblue);border-radius:4px}
+.sv-bar-lbl{min-width:40px;text-align:right;color:var(--muted)}
+
+/* Permission matrix */
+.perm-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.perm-tbl th{background:#eef2f7;border:1px solid #d4ddea;padding:9px 14px;font-weight:700;color:#3a4862;text-align:center}
+.perm-tbl td{border:1px solid #e1e8f0;padding:8px 12px;text-align:center;color:#3a4759}
+.perm-tbl td.menu-lbl{text-align:left;font-weight:600;color:#26303f;padding-left:16px}
+.perm-tbl td.sec-lbl{text-align:left;background:#f6f8fb;font-size:11px;color:#74819a;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 14px}
+.perm-chk{width:16px;height:16px;cursor:pointer;accent-color:var(--hblue)}
+
+/* Advanced search */
+.adv-r{padding:10px 0;border-bottom:1px solid #f0f2f6;cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:.1s}
+.adv-r:hover{background:#f7faff;padding-left:8px}
+.adv-r .ar-type{font-size:10px;font-weight:700;padding:3px 7px;border-radius:3px;background:#eef2f7;color:#46546b;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.adv-r .ar-title{font-size:13.5px;font-weight:600;color:#26303f;margin-bottom:3px}
+.adv-r .ar-sub{font-size:12px;color:#74819a;line-height:1.4}
+mark{background:#fff3c4;color:#9a6b00;border-radius:2px;padding:0 2px}
+.adv-op{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.adv-op .op-btn{padding:5px 12px;border:1.5px solid var(--field);border-radius:5px;font-size:12px;cursor:pointer;background:#fff;color:#46546b;transition:.1s}
+.adv-op .op-btn.active{border-color:var(--hblue);color:var(--hblue);background:#eef4fb;font-weight:600}
+
+/* Responsive helpers */
+@media(max-width:1100px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid3{grid-template-columns:repeat(2,1fr)}
+  .wf-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  .cols2,.grid2{grid-template-columns:1fr}
+  .prop{grid-template-columns:1fr}
+  aside{width:190px}
+}
+.dash-charts{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.chart-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.chart-card h5{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.kpi-item{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.kpi-item .ki-val{font-size:20px;font-weight:700;margin-top:4px}
+.kpi-item .ki-lbl{font-size:12px;color:var(--muted)}
+.kpi-item .ki-ico{font-size:22px;opacity:.45}
+.kpi-mini{display:flex;align-items:flex-end;gap:3px;height:50px;margin:6px 0 3px}
+.kpi-mini-bar{flex:1;border-radius:2px 2px 0 0;min-height:4px}
+.kpi-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:2px}
+.menu-toggle{display:none;background:none;border:none;font-size:20px;cursor:pointer;color:var(--hblue);padding:2px 8px;line-height:1;flex-shrink:0}
+.empty-state{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:12px}
+.empty-title{font-size:14px;font-weight:600;color:#5b6880;margin-bottom:8px}
+@media(max-width:760px){
+  aside{position:fixed;left:-224px;top:56px;bottom:0;z-index:100;transition:left .25s;box-shadow:4px 0 20px rgba(0,0,0,.2)}
+  aside.mobile-open{left:0}
+  .menu-toggle{display:inline-flex!important;align-items:center}
+  .kpi-row{grid-template-columns:1fr}
+  .dash-charts{grid-template-columns:1fr}
+}
+.step-track{display:flex;align-items:center;margin:6px 0 4px;font-size:10.5px;flex-wrap:wrap;gap:2px}
+.step-node{display:flex;align-items:center;gap:3px;white-space:nowrap;color:#c2cbd9}
+.step-node.done{color:var(--green);font-weight:600}
+.step-node.current{color:var(--hblue);font-weight:700}
+.step-node.rejected{color:var(--red);font-weight:600}
+.step-dot{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;background:#fff}
+.step-line{width:18px;height:1px;background:#e0e6ef;margin:0 3px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo">HWASEUNG</div>
+  <div class="htitle">화승 HUB</div>
+  <div class="huser">
+    <button class="btn ghost sm" onclick="openAdvSearch()" style="font-size:12px;padding:5px 12px">🔍 고급 검색</button>
+    <div class="bell-wrap" onclick="toggleNotif(event)">
+      <span class="bell-ico">🔔</span>
+      <span class="bell-badge" id="bellBadge">0</span>
+      <div class="notif-panel" id="notifPanel"></div>
+    </div>
+    <span class="ico"></span>
+    <span id="userLabel">전략구매팀 · 신지우</span>
+    <span class="logout" onclick="toast('로그아웃 (데모)')">⎋ 로그아웃</span>
+  </div>
+</header>
+
+<div class="shell">
+  <aside>
+    <div class="smode">
+      <div class="lbl">SYSTEM MODE</div>
+      <div class="val"><span class="shield">🛡</span><span id="modeLabel">Admin Portal</span></div>
+    </div>
+    <nav id="nav">
+      <div class="nav-sec" data-sec="홈">홈</div>
+      <div class="nav-item" data-page="home"><span class="ni">🏠</span> 마이워크플레이스</div>
+      <div class="nav-sec" data-sec="업무">업무</div>
+      <div class="nav-item" data-page="dash"><span class="ni">▦</span> 통합 대시보드</div>
+      <div class="nav-item" data-page="flow"><span class="ni">⌥</span> HUB 워크플로우</div>
+      <div class="nav-item" data-page="prod"><span class="ni">▤</span> 제품 소개 및 제안</div>
+      <div class="nav-item" data-page="src"><span class="ni">◎</span> 소싱 센터</div>
+      <div class="nav-item" data-page="sup"><span class="ni">🏢</span> 공급망 인벤토리</div>
+      <div class="nav-item" data-page="appr"><span class="ni">📥</span> 승인 관리<span class="nav-badge" id="apprBadge">0</span></div>
+      <div class="nav-sec" data-sec="협업">협업</div>
+      <div class="nav-item" data-page="chat"><span class="ni">💬</span> 실시간 채팅</div>
+      <div class="nav-item" data-page="cal"><span class="ni">📅</span> 일정 관리</div>
+      <div class="nav-item" data-page="survey"><span class="ni">📋</span> 서베이</div>
+      <div class="nav-sec" data-sec="관리">관리</div>
+      <div class="nav-item" data-page="perm"><span class="ni">🛡</span> 권한 관리</div>
+    </nav>
+    <div class="simbox">
+      <div class="lbl">권한 시뮬레이션</div>
+      <select id="roleSel">
+        <option value="admin">관리자 / 구매팀</option>
+        <option value="technical">기술연구소</option>
+        <option value="supplier">공급사 · SINOPEC</option>
+      </select>
+    </div>
+    <div class="copyr">© 2026 HWASEUNG CORPORATION</div>
+  </aside>
+
+  <div class="main-wrap">
+    <!-- Tab bar -->
+    <div class="tab-bar" id="tabBar">
+      <div class="tab-home" onclick="goHome()" title="홈">🏠</div>
+    </div>
+    <!-- Content -->
+    <main id="main"></main>
+  </div>
+</div>
+
+<footer>
+  <div>© 2026 HWASEUNG CORPORATION</div>
+  <div>제작자: [전략구매팀] [신지우] · 최종 수정: 2026-06-22 · DEMO</div>
+</footer>
+
+<div class="ov" id="ov"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════
+   DATA
+════════════════════════════════════════════ */
+let proposals = [
+  {id:'p1', t:"(샘플) SINOPEC SBR1502", co:"SINOPEC", d:"2026-06-15", st:"검토대기", stc:"b-wait",
+   desc:"기존 합성고무 대비 가공성 우수, 인장강도 개선 및 단가 5% 절감 기대 (품목코드: BR3991-0658)",
+   docs:{MSDS:1,TDS:1,COA:0}, ai:null, fb:null, owner:'supplier'},
+  {id:'p2', t:"T1XX BRACKET 3202-2525", co:"(주)부미", d:"2026-06-14", st:"평가진행", stc:"b-eval",
+   desc:"경량화 자동차부품 브라켓 신규 모델, 기존 대비 중량 10% 감소 (품목코드: BR3202-2525)",
+   docs:{MSDS:1,TDS:1,COA:1},
+   ai:["1. 기술적 병목: 기존 차체 체결부와의 간섭 여부","2. 원가 절감: 약 8% 기대","3. 체크리스트: 진동 내구성 테스트 필수"],
+   fb:"치수 공차 양호함. 양산차량 조립 테스트 진행 요망.", owner:'other'},
+  {id:'p3', t:"SAW CUTTING MACHINE 도입 제안", co:"(주)제이더블유이엔지(JWENG)", d:"2026-06-13", st:"검토대기", stc:"b-wait",
+   desc:"절단 정밀도 향상용 SAW CUTTING MACHINE 신규 도입. 절단면 조도 개선 및 가공 사이클 타임 단축 기대.",
+   docs:{MSDS:0,TDS:1,COA:0}, ai:null, fb:null, owner:'other'},
+  {id:'p4', t:"HELIUM LEAK TESTER SET 검토", co:"우성진공기술(주)", d:"2026-06-13", st:"검토대기", stc:"b-wait",
+   desc:"호스 기밀 검사용 헬륨 리크 테스터 세트. 미세 누설 검출 한계 1×10⁻⁶ mbar·L/s 대응.",
+   docs:{MSDS:1,TDS:1,COA:0}, ai:null, fb:null, owner:'other'},
+  {id:'p5', t:"T1XX 파셋 브라켓 3202-2529 제안", co:"(주)부미", d:"2026-06-12", st:"검토대기", stc:"b-wait",
+   desc:"T1XX 차종 파셋 브라켓 신규 사양 (품목코드: BR3202-2529). 조립 호환성 및 단가 검토 요청.",
+   docs:{MSDS:1,TDS:0,COA:0}, ai:null, fb:null, owner:'other'}
+];
+
+let sourcing = [
+  {id:'s1', t:"자동차 호스용 고장력 편조사 소싱", lv:"긴급", lvc:"b-urgent", d:"2026-06-15", stt:"모집중", techTeam:true,
+   body:"1239 1330DTEX 동등 스펙 이상 (품목코드: B01HN00256), 자동차 브레이크/파워스티어링 호스 내압성 강화용. 월 2톤 물량 대응 요망."},
+  {id:'s2', t:"PAD/SLEEVE MISSING DETECTOR", lv:"긴급", lvc:"b-urgent", d:"2026-06-14", stt:"모집중", techTeam:false,
+   body:"패드/슬리브 누락 방지 비전 검사기. 인식률 99.9% 이상 필수 (참조코드: 01669)"},
+  {id:'s3', t:"VULCANIZATION CONTROL SYSTEM SET", lv:"우선", lvc:"b-prior", d:"2026-06-14", stt:"모집중", techTeam:true,
+   body:"가류 공정 정밀 제어를 위한 시스템 세트 소싱 (품목코드: B040400170). 온도 편차 ±1도 이내 제어 필수. PLC 인터페이스 호환 요망."},
+  {id:'s4', t:"합성고무 SBR계열 신규 개발건", lv:"우선", lvc:"b-prior", d:"2026-06-12", stt:"대체검토", techTeam:false,
+   body:"SINOPEC SBR1502와 호환 가능한 국내 대체재 검토. 인장강도 15MPa 이상 및 내마모성 확보 필요."},
+  {id:'s5', t:"신규 압출 라인 STRAINER COOLING BATH", lv:"일반", lvc:"b-normal", d:"2026-06-11", stt:"모집중", techTeam:false,
+   body:"Ø150 규격 STRAINER COOLING BATH & OUTLET CONV (품목코드: B040400172). 냉각 효율 극대화 및 라인 안정화 목적."},
+  {id:'s6', t:"T1XX BRACKET 3202-2524 긴급 소싱", lv:"긴급", lvc:"b-urgent", d:"2026-06-11", stt:"모집중", techTeam:true,
+   body:"기존 벤더 납기 지연으로 인한 BR3202-2524 즉시 투입 가능한 재고 보유 공급사 긴급 소싱."}
+];
+
+let suppliers = [
+  {id:'sup1', n:"SINOPEC", loc:"중국", tags:["합성고무","SBR","고무원료"], rev:"₩150,000억", op:"₩8,500억", mine:true},
+  {id:'sup2', n:"(주)부미", loc:"대한민국", tags:["자동차부품","BRACKET"], rev:"₩450억", op:"₩32억", mine:false},
+  {id:'sup3', n:"(주)제이더블유이엔지(JWENG)", loc:"대한민국", tags:["제조설비","MACHINE SET","CUTTING M/C"], rev:"₩210억", op:"₩15억", mine:false},
+  {id:'sup4', n:"우성진공기술(주)", loc:"대한민국", tags:["설비/기계","TESTER","계측기"], rev:"₩150억", op:"₩12억", mine:false},
+  {id:'sup5', n:"(주)우성기공", loc:"대한민국", tags:["설비/기계","COOLING BATH","압출설비"], rev:"₩300억", op:"₩25억", mine:false},
+  {id:'sup6', n:"태성기계 (04636)", loc:"대한민국", tags:["설비/기계","SWAGING MACHINE"], rev:"₩180억", op:"₩10억", mine:false}
+];
+
+const workflow = [
+  {stage:1,ph:"1단계",no:"1.",title:"개발기획/탐색",sub:"개발기획 및 시장동향 탐색",
+   bullets:"· 개발 과제 도출\n· 시장/기술 동향 조사\n· 실시간 니즈 식별",
+   nw:"·HUB 운영/정책 수립\n·VOC 분류기준 관리",hs:"·BU 개발과제 등록\n·시장/기술 동향 공유",sp:"·신기술/소재 정보 제공\n·니즈 응답",
+   lead:"화승코퍼레이션\n(BU 개발과제)",support:"네트웍스(HUB운영)\n공급사(정보제공)",
+   input:"·BU 개발로드맵\n·시장/고객 요구사항\n·VOC 신규소재 요청",output:"·개발과제서\n·탐색 키워드/사양\n·공개게시판 등록글",
+   func:"·과제 등록/분류\n·카테고리별 알림 발송\n·필터/검색 기능",state:"탐색중 / 접수",
+   exc:"과제 보류 → 재검토\n중복과제 → 통합",trig:"과제서 승인"},
+  {stage:2,ph:"1단계",no:"2.",title:"정보등록/소싱",sub:"관련 업체정보 등록 및 소싱추진",
+   bullets:"· 공급사 정보 등록\n· 신규 소싱 대상 발굴\n· 품목매칭",
+   nw:"·공급사 DB 관리\n·매칭 알고리즘 운영",hs:"·소싱 품목 등록\n·공급사 후보 추천",sp:"·공급사 정보 등록\n·소싱 제안 접수",
+   lead:"네트웍스\n(매칭/공급사 DB)",support:"화승코퍼레이션(소싱)\n공급사(등록/제안)",
+   input:"·개발과제 리스트\n·공급사 DB\n·니즈/VOC 양식",output:"·공급사 등록정보\n·제안 접수 리스트\n·공개게시판 매칭 결과",
+   func:"·자동 매칭(키워드/카테고리)\n·공급사 초대 알림\n·공개게시판 1:1 문의",state:"소싱중 / 제안접수",
+   exc:"소싱 실패 → 재소싱/등록\n공급사 미응답 → 재알림",trig:"소싱 대상 선정"},
+  {stage:3,ph:"2단계",no:"3.",title:"전략수립",sub:"정보분석 및 전략수립",
+   bullets:"· 수집정보 분석\n· 원가/품질 전략 설정\n· 대안 원자재 검토",
+   nw:"·정보 분석 툴 제공\n·전략 템플릿 표준화",hs:"·구매전략 수립\n·Target Cost 산정",sp:"·원가/품질 데이터 제공\n·대안 소재 제시",
+   lead:"화승코퍼레이션\n(구매전략)",support:"네트웍스(분석)\n공급사(데이터)",
+   input:"·소싱 품목 정보\n·공급사 제안 데이터\n·과거 유사사례 DB",output:"·구매전략서\n·Target Cost / 타겟 스펙\n·대안 소재 리스트",
+   func:"·데이터 집계/시각화\n·전략 템플릿 제공\n·유사사례 검색 DB",state:"수립중 / 수립완료",
+   exc:"전략 재검토 → 단계 회귀\n데이터 부족 → VOC 추가수집",trig:"전략서 확정"},
+  {stage:4,ph:"2단계",no:"4.",title:"전략제안서",sub:"원자재 전략제안서 접수",
+   bullets:"· 공급사 제안서 제출\n· 제안 내용 검토\n· 재제출/보완 요청",
+   nw:"·제안서 접수 폼 운영\n·검증 체크리스트 관리",hs:"·제안서 평가/검토\n·보완요청 발의",sp:"·전략제안서 제출\n·보완사항 재제출",
+   lead:"공급사\n(제안서 제출)",support:"화승코퍼레이션(평가)\n네트웍스(접수폼)",
+   input:"·구매전략서\n·공급사 제안서 양식\n·VOC 처리 기한",output:"·공급사 제안서\n·평가 점수표\n·보완요청 내역",
+   func:"·제안서 접수 폼\n·체크리스트 자동검증\n·타임라인 카운트다운",state:"검토중 / 보완요청 / 보류",
+   exc:"보완요청/반려 → 공급사 재제출\n기한초과 → 자동 리마인드",trig:"제안서 검토 승인"},
+  {stage:5,ph:"3단계",no:"5.",title:"업체선정",sub:"업체선정 및 단가확정",
+   bullets:"· 최종 공급사 선정\n· 단가/조건 협상",
+   nw:"·평가 결과 집계\n·계약정보 HUB 등재",hs:"·최종 공급사 선정\n·계약/단가 협상",sp:"·최종 조건 합의\n·계약 체결",
+   lead:"화승코퍼레이션\n(선정)",support:"네트웍스(아카이빙)\n공급사(조건합의)",
+   input:"·제안서 평가서\n·타당성 검토서\n·단가/조건 협상내역",output:"·계약서/단가표\n·HUB 등재 데이터\n·공지사항(선정결과)",
+   func:"·평가점수 자동집계\n·계약정보 HUB 등재\n·공지사항 모듈 게시",state:"선정완료 / 계약체결",
+   exc:"선정 보류/재선정 → 4단계 회귀\n계약 이원 → VOC 접수",trig:"계약서 서명"},
+  {stage:6,ph:"3단계",no:"6.",title:"결과도출/사후관리",sub:"공급사 평가 및 원가절감 성과",
+   bullets:"· 공급사 KPI 평가\n· 원가절감 성과측정\n· DB 아카이브",
+   nw:"·KPI 자동 산정\n·지식 DB 아카이브",hs:"·공급사 KPI 평가\n·원가절감 검증",sp:"·납기/품질 실적 제공\n·VOC 대응",
+   lead:"네트웍스\n(아카이브)",support:"화승코퍼레이션(평가)",
+   input:"·계약 실적 데이터\n·품질/납기 실적\n·VOC/이슈 내역",output:"·공급사 KPI 리포트\n·지식 DB 아카이브\n·만족도 지표",
+   func:"·원가절감 자동산정\n·유사사례 검색 DB\n·만족도 팝업 조사",state:"사후관리중 / 평가완료",
+   exc:"이슈 발생 → VOC 트랙 연계\n품질불량 → 보완요청",trig:"성과 리포트 확정"}
+];
+
+let evalRows = [
+  {cat:"카본블랙",tech:"HSCORP IND'L",maker:"SOLPRIMA",pn:"N550",cust:"미정",lab:"[26' 4월] 완료",labDone:true},
+  {cat:"카본블랙",tech:"HSCORP IND'L",maker:"LINK",pn:"LK-5050",cust:"미정",lab:"[26' 4월] 완료",labDone:true}
+];
+
+const roleMeta = {
+  admin:    {label:"전략구매팀 · 신지우", mode:"관리자 / 구매팀 Portal", nav:["home","dash","flow","prod","src","sup","appr","chat","cal","survey","perm"]},
+  technical:{label:"기술연구소 · 담당자", mode:"Technical Portal",      nav:["home","dash","flow","prod","src","chat","cal","survey"]},
+  supplier: {label:"공급사 · SINOPEC",   mode:"Supplier Portal",       nav:["home","dash","prod","src","sup","chat","survey"]}
+};
+
+/* ══ NOTIFICATIONS ══ */
+let notifications = [
+  {id:'n1',ts:'2026-06-16 09:23',title:'새 제품 제안 접수',body:'SINOPEC이 SBR1502 제안서를 제출했습니다.',read:false,type:'proposal',roles:['admin']},
+  {id:'n2',ts:'2026-06-15 14:45',title:'소싱 응찰 접수',body:'자동차 호스 편조사 소싱에 응찰 제안서가 접수되었습니다.',read:false,type:'bid',roles:['admin']},
+  {id:'n3',ts:'2026-06-14 11:02',title:'공급사 등록 요청',body:'신규 공급사 (주)부미가 등록 요청을 제출했습니다.',read:true,type:'supplier',roles:['admin']},
+  {id:'n4',ts:'2026-06-15 10:00',title:'제안 검토 요청',body:'T1XX BRACKET 3202-2525 기술 검토가 필요합니다.',read:false,type:'review',roles:['technical']},
+  {id:'n5',ts:'2026-06-14 09:00',title:'소싱 과제 배정',body:'자동차 호스용 고장력 편조사 소싱 과제가 기술팀에 배정되었습니다.',read:true,type:'assign',roles:['technical']},
+  {id:'n6',ts:'2026-06-16 10:30',title:'응찰 접수 확인',body:'자동차 호스 편조사 소싱 응찰이 접수되었습니다. 검토 후 연락드립니다.',read:false,type:'confirm',roles:['supplier']},
+  {id:'n7',ts:'2026-06-15 16:20',title:'제안서 검토 중',body:'SBR1502 제안서가 검토 진행 중입니다.',read:true,type:'status',roles:['supplier']}
+];
+
+function myNotifs(){return notifications.filter(n=>n.roles.includes(currentRole));}
+function unreadCount(){return myNotifs().filter(n=>!n.read).length;}
+function addNotif(title,body,type,roles){
+  notifications.unshift({id:'n'+Date.now(),ts:nowStr(),title,body,read:false,type,roles:roles||['admin']});
+  updateBell();
+}
+function nowStr(){const d=new Date();return d.toISOString().slice(0,10)+' '+d.toTimeString().slice(0,5);}
+function updateBell(){
+  const badge=document.getElementById('bellBadge');
+  if(!badge)return;
+  const cnt=unreadCount();
+  badge.textContent=cnt;
+  badge.style.display=cnt>0?'flex':'none';
+}
+function toggleNotif(e){
+  e.stopPropagation();
+  const panel=document.getElementById('notifPanel');
+  if(!panel)return;
+  const isOpen=panel.classList.contains('open');
+  if(isOpen){panel.classList.remove('open');return;}
+  // Mark visible ones as read
+  myNotifs().forEach(n=>{n.read=true;});
+  updateBell();
+  renderNotifPanel();
+  panel.classList.add('open');
+}
+document.addEventListener('click',()=>{
+  const p=document.getElementById('notifPanel');
+  if(p)p.classList.remove('open');
+});
+function renderNotifPanel(){
+  const panel=document.getElementById('notifPanel');
+  const list=myNotifs();
+  let rows=list.length===0
+    ?`<div class="notif-empty">알림이 없습니다</div>`
+    :list.map(n=>`<div class="notif-item ${n.read?'':'unread'}" onclick="event.stopPropagation()">
+        <span class="ni-dot ${n.read?'read':''}"></span>
+        <div class="ni-body">
+          <div class="ni-title">${esc(n.title)}</div>
+          <div class="ni-sub">${esc(n.body)}</div>
+          <div class="ni-time">${n.ts}</div>
+        </div>
+      </div>`).join('');
+  panel.innerHTML=`<div class="notif-head"><span class="nh-title">🔔 알림</span><span class="nh-all" onclick="clearNotifs()">모두 읽음</span></div>
+    <div class="notif-list">${rows}</div>`;
+}
+function clearNotifs(){myNotifs().forEach(n=>{n.read=true;});updateBell();renderNotifPanel();}
+
+/* ══ AUDIT LOG ══ */
+let auditLog = [
+  {ts:'2026-06-15 09:23',user:'신지우',role:'관리자',action:'제안 승인',target:'T1XX BRACKET 3202-2525',detail:'평가진행으로 상태 변경'},
+  {ts:'2026-06-14 16:30',user:'SINOPEC',role:'공급사',action:'제안서 제출',target:'SBR1502',detail:'MSDS·TDS 첨부'},
+  {ts:'2026-06-13 10:15',user:'신지우',role:'관리자',action:'소싱 과제 등록',target:'자동차 호스용 고장력 편조사 소싱',detail:'긴급 등급으로 등록'},
+  {ts:'2026-06-12 14:00',user:'SINOPEC',role:'공급사',action:'공급사 정보 등록',target:'SINOPEC',detail:'초기 등록'},
+  {ts:'2026-06-11 11:30',user:'신지우',role:'관리자',action:'소싱 과제 등록',target:'T1XX BRACKET 3202-2524 긴급 소싱',detail:'기존 벤더 납기 지연으로 긴급 등록'}
+];
+function logAudit(action,target,detail){
+  const labels={admin:'관리자',technical:'기술연구소',supplier:'공급사'};
+  const users={admin:'신지우',technical:'기술연구소 담당자',supplier:'SINOPEC'};
+  auditLog.unshift({ts:nowStr(),user:users[currentRole]||'사용자',role:labels[currentRole]||'',action,target,detail:detail||''});
+}
+
+/* ══ FILE STORE ══ */
+const fileStore = {}; // key -> [{name,size,url,type}]
+function getFiles(key){return fileStore[key]||[];}
+function addFile(key,file){
+  if(!fileStore[key])fileStore[key]=[];
+  const url=URL.createObjectURL(file);
+  fileStore[key].push({name:file.name,size:file.size,url,type:file.type});
+}
+function removeFile(key,idx){if(fileStore[key])fileStore[key].splice(idx,1);}
+function renderFileTags(key,onChangeFn){
+  const files=getFiles(key);
+  const inputId='fi_'+key.replace(/[^a-z0-9]/gi,'_');
+  let tags=files.map((f,i)=>`<span class="file-tag" onclick="previewFile('${key}',${i})">
+    📄 <span class="ft-name">${esc(f.name)}</span>
+    <span class="ft-x" onclick="event.stopPropagation();removeFileAndRefresh('${key}',${i},${onChangeFn?`'${onChangeFn}'`:'null'})">✕</span>
+  </span>`).join('');
+  return `<div class="file-drop" onclick="document.getElementById('${inputId}').click()">
+    <input type="file" id="${inputId}" multiple onchange="handleFiles('${key}','${inputId}',${onChangeFn?`'${onChangeFn}'`:'null'})">
+    ${tags}<span style="${files.length?'display:none':''}">📎 클릭하여 파일 첨부 (PDF·XLSX·DOC·이미지)</span>
+  </div>`;
+}
+function handleFiles(key,inputId,onChangeFn){
+  const input=document.getElementById(inputId);
+  if(!input)return;
+  Array.from(input.files).forEach(f=>addFile(key,f));
+  if(onChangeFn)window[onChangeFn]&&window[onChangeFn]();
+  // refresh the file drop area
+  const drop=input.closest('.file-drop');
+  if(drop){
+    const files=getFiles(key);
+    let tags=files.map((f,i)=>`<span class="file-tag" onclick="previewFile('${key}',${i})">
+      📄 <span class="ft-name">${esc(f.name)}</span>
+      <span class="ft-x" onclick="event.stopPropagation();removeFileAndRefresh('${key}',${i},${onChangeFn?`'${onChangeFn}'`:'null'})">✕</span>
+    </span>`).join('');
+    input.insertAdjacentHTML('afterend', tags);
+    const hint=drop.querySelector('span:last-child');
+    if(hint)hint.style.display='none';
+  }
+}
+function removeFileAndRefresh(key,idx,onChangeFn){removeFile(key,idx);if(onChangeFn)window[onChangeFn]&&window[onChangeFn]();}
+function previewFile(key,idx){
+  const f=getFiles(key)[idx];
+  if(!f)return;
+  if(f.type.startsWith('image/')){
+    openModal(`<div style="padding:16px;text-align:center"><img src="${f.url}" style="max-width:100%;max-height:70vh;border-radius:6px"><div style="margin-top:10px;font-size:13px;color:var(--muted)">${esc(f.name)}</div></div><div class="mfoot"><button class="btn grey" onclick="closeModal()">닫기</button><a href="${f.url}" download="${esc(f.name)}" class="btn green">⬇ 다운로드</a></div>`);
+  } else {
+    window.open(f.url);
+  }
+}
+
+/* ══ SEARCH STATE ══ */
+const searchState={src:{q:'',lv:'',stt:''},prod:{q:'',st:''},sup:{q:''}};
+function setSrcFilter(k,v){searchState.src[k]=v;renderContent();}
+function setProdFilter(k,v){searchState.prod[k]=v;renderContent();}
+function setSupFilter(k,v){searchState.sup[k]=v;renderContent();}
+
+/* ════════════════════════════════════════════
+   APPROVAL QUEUE
+════════════════════════════════════════════ */
+let pendingApprovals = [
+  {id:'a1', type:'proposal', typeLabel:'제품 제안', title:'(샘플) SINOPEC SBR1502',
+   co:'SINOPEC', d:'2026-06-15', status:'pending',
+   detail:'기존 합성고무 대비 가공성 우수, 인장강도 개선 및 단가 5% 절감 기대 (품목코드: BR3991-0658). MSDS·TDS 첨부 완료.',
+   refId:'p1', refType:'proposal',
+   steps:[{name:'팀장검토',status:'done'},{name:'본부장승인',status:'current'},{name:'구매팀장결재',status:'wait'}]},
+  {id:'a2', type:'bid', typeLabel:'소싱 응찰', title:'자동차 호스용 고장력 편조사 소싱',
+   co:'SINOPEC', d:'2026-06-16', status:'pending',
+   detail:'제안 금액: 협의 / 납기: 4주 이내 대응 가능. 재고 2톤 보유 중. 규격: 1239 1330DTEX 충족.',
+   refId:'s1', refType:'sourcing',
+   steps:[{name:'팀장검토',status:'done'},{name:'본부장승인',status:'done'},{name:'구매팀장결재',status:'current'}]},
+  {id:'a3', type:'supplier', typeLabel:'공급사 등록', title:'신규 공급사 등록 요청 — (주)부미',
+   co:'(주)부미', d:'2026-06-14', status:'pending',
+   detail:'업체명: (주)부미 / 소재지: 대한민국 / 취급품종: 자동차부품, BRACKET / 연매출: ₩450억',
+   refId:'sup2', refType:'supplier',
+   steps:[{name:'팀장검토',status:'current'},{name:'본부장승인',status:'wait'},{name:'구매팀장결재',status:'wait'}]}
+];
+
+function getPendingCount(){
+  return pendingApprovals.filter(a=>a.status==='pending').length;
+}
+function updateApprBadge(){
+  const badge=document.getElementById('apprBadge');
+  if(!badge) return;
+  const cnt=getPendingCount();
+  badge.textContent=cnt;
+  badge.style.display=cnt>0?'inline-block':'none';
+}
+function approveItem(aid){
+  const a=pendingApprovals.find(x=>x.id===aid);
+  if(!a) return;
+  a.status='approved';
+  // Update referenced data status
+  if(a.refType==='proposal'){
+    const p=proposals.find(x=>x.id===a.refId);
+    if(p){p.st='평가진행';p.stc='b-eval';}
+  } else if(a.refType==='sourcing'){
+    const s=sourcing.find(x=>x.id===a.refId);
+    if(s) s.stt='검토중';
+  } else if(a.refType==='supplier'){
+    const s=suppliers.find(x=>x.id===a.refId);
+    if(s) s.approved=true;
+  }
+  if(a.steps) a.steps.forEach(s=>s.status='done');
+  logAudit('승인',a.title,`${a.typeLabel} 승인 처리`);
+  addNotif('제출 건 승인 완료',`"${a.title}"이 승인되었습니다.`,'approved',['supplier','technical']);
+  updateApprBadge();
+  renderContent();
+  toast('✅ 승인 처리되었습니다.');
+}
+function rejectItem(aid){
+  const a=pendingApprovals.find(x=>x.id===aid);
+  if(!a) return;
+  a.status='rejected';
+  if(a.steps){const cur=a.steps.find(s=>s.status==='current');if(cur)cur.status='rejected';}
+  if(a.refType==='proposal'){
+    const p=proposals.find(x=>x.id===a.refId);
+    if(p){p.st='반려';p.stc='b-normal';}
+  }
+  logAudit('반려',a.title,`${a.typeLabel} 반려 처리`);
+  addNotif('제출 건 반려',`"${a.title}"이 반려 처리되었습니다.`,'rejected',['supplier','technical']);
+  updateApprBadge();
+  renderContent();
+  toast('❌ 반려 처리되었습니다.');
+}
+function toggleApprDetail(aid){
+  const el=document.getElementById('det_'+aid);
+  if(el) el.classList.toggle('open');
+}
+
+/* ════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════ */
+let currentRole = 'admin';
+let activeStep  = 0;
+let aiRun       = {};
+let tabs        = [];          // [{id, title, type, data, activeInnerTab}]
+let activeTabId = null;
+let tabCounter  = 0;
+let detailInnerTabs = {}; // tabId -> active inner tab index
+
+/* ════════════════════════════════════════════
+   UTILITIES
+════════════════════════════════════════════ */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);
+}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function openModal(html,wide){
+  const ov=document.getElementById('ov');
+  ov.innerHTML=`<div class="modal${wide?' wide':''}">${html}</div>`;
+  ov.classList.add('show');
+}
+function closeModal(){
+  const ov=document.getElementById('ov');
+  ov.classList.remove('show');ov.innerHTML='';
+}
+document.getElementById('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal();});
+
+/* ════════════════════════════════════════════
+   TAB SYSTEM
+════════════════════════════════════════════ */
+function openTab(type, data, title){
+  // Check if tab already open (by section type for section tabs)
+  if(type==='section'){
+    const existing=tabs.find(t=>t.type==='section'&&t.data===data);
+    if(existing){activateTab(existing.id);return;}
+  }
+  const id = 'tab'+(++tabCounter);
+  tabs.push({id, title, type, data, innerTab:0});
+  activateTab(id);
+}
+function activateTab(id){
+  activeTabId=id;
+  renderTabBar();
+  renderContent();
+}
+function closeTab(id, e){
+  if(e){e.stopPropagation();}
+  const idx=tabs.findIndex(t=>t.id===id);
+  tabs.splice(idx,1);
+  if(activeTabId===id){
+    if(tabs.length>0){
+      activeTabId=tabs[Math.max(0,idx-1)].id;
+    } else {
+      activeTabId=null;
+      // Show the section page that was base
+      renderContent();
+    }
+  }
+  renderTabBar();
+  renderContent();
+}
+function renderTabBar(){
+  const bar=document.getElementById('tabBar');
+  let h=`<div class="tab-home" onclick="goHome()" title="홈">🏠</div>`;
+  tabs.forEach(t=>{
+    const active=t.id===activeTabId;
+    h+=`<div class="tab-item${active?' active':''}" onclick="activateTab('${t.id}')">
+      <span class="tab-label">${esc(t.title)}</span>
+      <span class="tab-x" onclick="closeTab('${t.id}',event)" title="닫기">✕</span>
+    </div>`;
+  });
+  bar.innerHTML=h;
+}
+function goHome(){
+  // Close all tabs and show dashboard
+  tabs=[];activeTabId=null;
+  renderTabBar();
+  // Show last nav section
+  navGo(currentNavPage||'dash');
+}
+
+let currentNavPage='home';
+function navGo(page){
+  currentNavPage=page;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+  const titles={home:'마이워크플레이스',dash:'통합 대시보드',flow:'HUB 워크플로우',prod:'제품 소개 및 제안',src:'소싱 센터',sup:'공급망 인벤토리',appr:'승인 관리',chat:'실시간 채팅',cal:'일정 관리',survey:'서베이',perm:'권한 관리'};
+  if(page==='appr') apprFilter='all';
+  openTab('section', page, titles[page]||page);
+}
+
+/* ════════════════════════════════════════════
+   RENDER CONTENT
+════════════════════════════════════════════ */
+function renderContent(){
+  const m=document.getElementById('main');
+  if(!activeTabId||tabs.length===0){
+    currentNavPage=currentNavPage||'dash';
+    m.innerHTML=renderPage(currentNavPage);
+    return;
+  }
+  const tab=tabs.find(t=>t.id===activeTabId);
+  if(!tab){m.innerHTML='';return;}
+  if(tab.type==='section'){
+    m.innerHTML=renderPage(tab.data);
+  } else if(tab.type==='sourcing-detail'){
+    m.innerHTML=renderSourcingDetail(tab.data, tab.id, tab.innerTab||0);
+  }
+  setTimeout(()=>{const cm=document.getElementById('chatMsgs');if(cm)cm.scrollTop=cm.scrollHeight;if(typeof drawDashCharts==='function'&&document.getElementById('srcTrendChart'))drawDashCharts();},50);
+}
+
+function renderPage(page){
+  if(page==='home')   return renderHome();
+  if(page==='dash')   return renderDash();
+  if(page==='flow')   return renderFlow();
+  if(page==='prod')   return renderProd();
+  if(page==='src')    return renderSrc();
+  if(page==='sup')    return renderSup();
+  if(page==='appr')   return renderApproval();
+  if(page==='chat')   return renderChat();
+  if(page==='cal')    return renderCal();
+  if(page==='survey') return renderSurvey();
+  if(page==='perm')   return renderPerm();
+  return '';
+}
+
+/* ════════════════════════════════════════════
+   DASHBOARD
+════════════════════════════════════════════ */
+function renderDash(){
+  const isSup=currentRole==='supplier';
+  const visProposals = getVisibleProposals();
+  const visSourcing  = getVisibleSourcing();
+  const visSup       = getVisibleSuppliers();
+  const evalCnt = proposals.filter(p=>p.st==='평가진행').length;
+  const intelMsg = isSup
+    ? "공급사 포털에 오신 것을 환영합니다. 현재 오픈 소싱 과제에 제안서를 제출할 수 있습니다. 등록된 제품 제안의 검토 현황을 확인하십시오."
+    : "전사 시스템 데이터 동기화 완료. 진행중인 제품 제안 및 소싱 과제가 활성화되어 있습니다. AI 최적화 리포트를 생성하십시오.";
+  let h=`<div class="page-title">통합 대시보드 <span class="demo-flag">DEMO</span></div>`;
+  h+=`<div class="panel intel"><div class="ibody"><h3>⚙ SYSTEM INTELLIGENCE</h3><p id="intelP">${intelMsg}</p></div>`;
+  if(!isSup) h+=`<button class="btn" onclick="runIntel()">AI 분석 실행</button>`;
+  h+=`</div>`;
+  const pendCnt=getPendingCount();
+  h+=`<div class="stats">
+    <div class="stat"><div><div class="lab">진행중인 제품 제안</div><div class="num">${visProposals.length}</div></div><div class="em">▤</div></div>
+    <div class="stat"><div><div class="lab">오픈 소싱 과제</div><div class="num">${visSourcing.length}</div></div><div class="em">◎</div></div>
+    <div class="stat"><div><div class="lab">평가/테스트 진행</div><div class="num">${evalCnt}</div></div><div class="em">⚗</div></div>
+    ${currentRole==='admin'
+      ? `<div class="stat" style="cursor:pointer;border-top-color:${pendCnt>0?'var(--red)':'var(--hblue)'}" onclick="navGo('appr')">
+          <div><div class="lab">승인 대기 건수</div><div class="num" style="color:${pendCnt>0?'var(--red)':'var(--navy)'}">${pendCnt}</div></div>
+          <div class="em">📥</div>
+        </div>`
+      : `<div class="stat"><div><div class="lab">협력 공급사</div><div class="num">${visSup.length}</div></div><div class="em">🏢</div></div>`
+    }
+  </div>`;
+  if(!isSup){
+    const doneSrc=sourcing.filter(s=>s.stt==='완료').length;
+    h+=`<div class="kpi-row">
+      <div class="kpi-item"><div><div class="ki-lbl">원가절감 달성률 (Q2 목표)</div><div class="ki-val" style="color:var(--green)">67%</div></div><div class="ki-ico">💰</div></div>
+      <div class="kpi-item"><div><div class="ki-lbl">소싱 완료율</div><div class="ki-val" style="color:var(--hblue)">${sourcing.length>0?Math.round(doneSrc/sourcing.length*100):0}%</div></div><div class="ki-ico">◎</div></div>
+      <div class="kpi-item"><div><div class="ki-lbl">평균 납기 준수율</div><div class="ki-val" style="color:var(--navy)">91%</div></div><div class="ki-ico">📦</div></div>
+    </div>`;
+  }
+  h+=`<div class="cols2"><div class="listcard"><div class="lhead">최근 제품 제안 (Push)<span class="more" onclick="navGo('prod')">더보기 +</span></div>`;
+  if(visProposals.length===0) h+=`<div class="empty-state"><div class="empty-icon">▤</div><div class="empty-title">등록된 제품 제안이 없습니다</div></div>`;
+  else visProposals.slice(0,5).forEach(p=>{
+    h+=`<div class="lrow" onclick="navGo('prod')"><div><div class="lt">${esc(p.t)}</div><div class="ls">${esc(p.co)} | ${p.d}</div></div><span class="badge ${p.stc}">${p.st}</span></div>`;
+  });
+  h+=`</div><div class="listcard"><div class="lhead">최근 소싱 과제 (Pull)<span class="more" onclick="navGo('src')">더보기 +</span></div>`;
+  if(visSourcing.length===0) h+=`<div class="empty-state"><div class="empty-icon">◎</div><div class="empty-title">진행중인 소싱 과제가 없습니다</div></div>`;
+  else visSourcing.slice(0,5).forEach(s=>{
+    h+=`<div class="lrow" onclick="openSourcingDetail('${s.id}')"><div><div class="lt">${esc(s.t)}</div><div class="ld">${esc(s.body)}</div></div><div style="text-align:right"><span class="badge ${s.lvc}">${s.lv}</span><div class="stat-tag" style="margin-top:6px">${s.stt}</div></div></div>`;
+  });
+  h+=`</div></div>`;
+  if(!isSup){
+    h+=`<div class="dash-charts">
+      <div class="chart-card"><h5>📈 월별 소싱 과제 추이 (2026)</h5><canvas id="srcTrendChart" height="180"></canvas></div>
+      <div class="chart-card"><h5>📊 제품 제안 상태 현황</h5><canvas id="propStatusChart" height="180"></canvas></div>
+    </div>`;
+    setTimeout(drawDashCharts, 80);
+  }
+  return h;
+}
+let _dCharts={};
+function drawDashCharts(){
+  if(typeof Chart==='undefined'){setTimeout(drawDashCharts,200);return;}
+  Object.values(_dCharts).forEach(ch=>{try{ch.destroy();}catch(e){}});_dCharts={};
+  const tc=document.getElementById('srcTrendChart');
+  if(tc){_dCharts.src=new Chart(tc,{type:'line',data:{
+    labels:['1월','2월','3월','4월','5월','6월'],
+    datasets:[{label:'소싱 과제',data:[2,3,4,3,5,6],borderColor:'#0b5cab',backgroundColor:'rgba(11,92,171,.08)',tension:.4,fill:true,pointBackgroundColor:'#0b5cab',pointRadius:4}]
+  },options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1},grid:{color:'#f0f2f6'}}},animation:{duration:500}}});}
+  const pc=document.getElementById('propStatusChart');
+  if(pc){
+    const w=proposals.filter(p=>p.st==='검토대기').length,ev=proposals.filter(p=>p.st==='평가진행').length,rj=proposals.filter(p=>p.st==='반려').length;
+    _dCharts.prop=new Chart(pc,{type:'bar',data:{
+      labels:['검토대기','평가진행','반려'],
+      datasets:[{data:[w,ev,rj],backgroundColor:['#e8a33d','#1a4f8b','#d33a3a'],borderRadius:5,borderSkipped:false}]
+    },options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1},grid:{color:'#f0f2f6'}}},animation:{duration:500}}});
+  }
+}
+
+function runIntel(){
+  const p=document.getElementById('intelP');
+  if(p) p.innerHTML="<b>AI 최적화 리포트 생성 완료.</b><br>• 긴급 소싱 3건 — 자동차 호스 편조사 / 비전 검사기 / BR3202-2524 즉시 대응 권고.<br>• 원가절감 기회: SINOPEC SBR1502 국내 대체재 검토 시 단가 5% 절감 예상.<br>• 평가 병목: T1XX BRACKET 진동 내구성 테스트 미완료 → 양산 일정 리스크.";
+  toast("AI 분석 리포트가 생성되었습니다.");
+}
+
+/* ════════════════════════════════════════════
+   WORKFLOW
+════════════════════════════════════════════ */
+function renderFlow(){
+  let h=`<div class="page-title">HUB 워크플로우 — 6단계 프로세스 <span class="demo-flag">DEMO</span></div>`;
+  h+=`<div class="wf-legend">
+    <div class="wf-leg"><span class="wf-dot" style="background:#1f6fb2"></span>1단계 · 개발기획/소싱</div>
+    <div class="wf-leg"><span class="wf-dot" style="background:#1f9d57"></span>2단계 · 전략수립/제안</div>
+    <div class="wf-leg"><span class="wf-dot" style="background:#d33a3a"></span>3단계 · 선정/사후관리</div>
+  </div>`;
+  h+=`<div class="wf-track">`;
+  workflow.forEach((w,i)=>{
+    h+=`<div class="wf-step stage${w.stage}${i===activeStep?' active':''}" onclick="setStep(${i})">
+      <div class="sh"><span>${w.no} ${esc(w.title)}</span><span class="ph">${w.ph}</span></div>
+      <div class="sb"><div class="ttl">${esc(w.sub)}</div><div class="li">${esc(w.bullets)}</div></div>
+    </div>`;
+    if(i<workflow.length-1) h+=`<div style="display:flex;align-items:center;color:#9fb0c9;font-size:14px;flex-shrink:0">▶</div>`;
+  });
+  h+=`</div>`+renderStepDetail();
+  return h;
+}
+function renderStepDetail(){
+  const w=workflow[activeStep];
+  return `<div class="wf-detail">
+    <div class="wf-dh">📍 ${w.no} ${esc(w.title)} <span class="pill">${w.ph}</span> <span class="pill">상태: ${esc(w.state)}</span></div>
+    <div class="wf-roles">
+      <div class="wf-role"><div class="rl">🔵 네트웍스</div><div class="rv">${esc(w.nw)}</div></div>
+      <div class="wf-role"><div class="rl">🟢 화승코퍼레이션</div><div class="rv">${esc(w.hs)}</div></div>
+      <div class="wf-role"><div class="rl">🟠 공급사</div><div class="rv">${esc(w.sp)}</div></div>
+    </div>
+    <div class="wf-grid">
+      <div class="wf-cell"><div class="cl">주관</div><div class="cv">${esc(w.lead)}</div></div>
+      <div class="wf-cell"><div class="cl">서포트</div><div class="cv">${esc(w.support)}</div></div>
+      <div class="wf-cell"><div class="cl">Input</div><div class="cv">${esc(w.input)}</div></div>
+      <div class="wf-cell"><div class="cl">Output</div><div class="cv">${esc(w.output)}</div></div>
+      <div class="wf-cell"><div class="cl">시스템 Function</div><div class="cv">${esc(w.func)}</div></div>
+      <div class="wf-cell"><div class="cl">예외처리</div><div class="cv">${esc(w.exc)}</div></div>
+      <div class="wf-cell"><div class="cl">완료 트리거</div><div class="cv">✅ ${esc(w.trig)}</div></div>
+      <div class="wf-cell"><div class="cl">상태값</div><div class="cv">${esc(w.state)}</div></div>
+    </div>
+  </div>`;
+}
+function setStep(i){activeStep=i;renderContent();}
+
+/* ════════════════════════════════════════════
+   PROPOSALS (제품 소개)
+════════════════════════════════════════════ */
+function getVisibleProposals(){
+  let list = currentRole==='supplier' ? proposals.filter(p=>p.owner==='supplier') : proposals;
+  const {q,st}=searchState.prod;
+  if(q) list=list.filter(p=>(p.t+p.co+p.desc).toLowerCase().includes(q.toLowerCase()));
+  if(st) list=list.filter(p=>p.st===st);
+  return list;
+}
+function renderProd(){
+  const isAdmin   = currentRole==='admin';
+  const isTech    = currentRole==='technical';
+  const visProps  = getVisibleProposals();
+  let h=`<div class="page-title"><span>제품 소개 및 제안 <span class="demo-flag">DEMO</span></span>`;
+  if(currentRole==='supplier'||isAdmin||isTech)
+    h+=`<button class="btn" onclick="openProposalForm()">+ 신규 제안 작성</button>`;
+  h+=`</div>`;
+  const {q:pq,st:pst}=searchState.prod;
+  h+=`<div class="search-bar">
+    <input placeholder="🔍 제품명 / 공급사 / 내용 검색" value="${esc(pq)}" oninput="setProdFilter('q',this.value)">
+    <select onchange="setProdFilter('st',this.value)">
+      <option value="">상태 전체</option>
+      <option value="검토대기" ${pst==='검토대기'?'selected':''}>검토대기</option>
+      <option value="평가진행" ${pst==='평가진행'?'selected':''}>평가진행</option>
+      <option value="반려" ${pst==='반려'?'selected':''}>반려</option>
+    </select>
+    ${(pq||pst)?`<button class="btn grey sm" onclick="searchState.prod={q:'',st:''};renderContent()">✕ 초기화</button>`:''}
+    <span class="s-count">${visProps.length}건</span>
+  </div>`;
+  if(visProps.length===0){
+    h+=`<div style="text-align:center;padding:60px;color:var(--muted)">등록된 제품 제안이 없습니다.</div>`;
+    return h;
+  }
+  visProps.forEach((p,idx)=>{
+    const realIdx=proposals.indexOf(p);
+    let docHtml='';
+    ['MSDS','TDS','COA'].forEach(dk=>{
+      const files=getFiles('prop_'+p.id+'_'+dk);
+      if(files.length){
+        files.forEach((f,fi)=>{docHtml+=`<span class="file-tag" onclick="previewFile('prop_${p.id}_${dk}',${fi})">📄 <span class="ft-name">${esc(f.name)}</span></span>`;});
+      } else {
+        docHtml+=`<span class="doc ${p.docs[dk]?'on':'off'}">${p.docs[dk]?'☑':'☐'} ${dk}</span>`;
+      }
+    });
+    // related sourcing
+    let relHtml='';
+    if(p.relatedSrcId){const rs=sourcing.find(x=>x.id===p.relatedSrcId);if(rs)relHtml=`<div class="rel-src" onclick="openSourcingDetail('${rs.id}')">🔗 관련 소싱: ${esc(rs.t)}</div>`;}
+    // find if any sourcing links to this proposal
+    sourcing.filter(s=>(s.linkedProposals||[]).includes(p.id)).forEach(s=>{
+      if(!p.relatedSrcId) relHtml+=`<div class="rel-src" onclick="openSourcingDetail('${s.id}')">🔗 연관 소싱: ${esc(s.t)}</div>`;
+    });
+    let aiHtml;
+    const canEval = isAdmin||isTech;
+    if(p.ai){
+      aiHtml=`<div class="ai-res">${p.ai.map(esc).join('<br>')}</div>`;
+      if(p.fb) aiHtml+=`<div class="ai-fb"><div class="fl">실무 피드백</div><div class="fv">${esc(p.fb)}</div></div>`;
+    } else if(aiRun[realIdx]){
+      aiHtml=`<div class="ai-res"><b>AI 기술 검토 완료.</b><br>1. 적합성: 사양 충족 — 추가 검증 권고<br>2. 원가 영향: 단가 절감 기대<br>3. 체크리스트: 입고 검사 및 양산성 테스트 필요</div>`;
+    } else if(canEval){
+      aiHtml=`<div class="ai-wait">AI 검토 대기</div>
+        <textarea class="ta" id="ta_${realIdx}" placeholder="실무 검토 의견 작성..."></textarea>
+        <div class="ai-act">
+          <button class="btn" onclick="runAI(${realIdx})">평가 승인</button>
+          <button class="btn grey" onclick="rejectProposal(${realIdx})">반려</button>
+        </div>`;
+    } else {
+      aiHtml=`<div class="ai-wait">검토 진행 중입니다. 담당자 검토 후 결과가 표시됩니다.</div>`;
+    }
+    h+=`<div class="prop">
+      <div>
+        <h4>${esc(p.t)} <span class="badge ${p.stc}">${p.st}</span></h4>
+        <div class="meta">▤ ${esc(p.co)} &nbsp;|&nbsp; ${p.d}</div>
+        <div class="desc">${esc(p.desc)}</div>
+        <div class="docs">${docHtml}</div>
+        ${relHtml}
+      </div>
+      <div class="aibox"><h5>⚙ AI 기술 검토</h5>${aiHtml}</div>
+    </div>`;
+  });
+  return h;
+}
+function runAI(i){
+  proposals[i].st='평가진행';proposals[i].stc='b-eval';aiRun[i]=true;
+  renderContent();toast("AI 기술 검토 / 평가가 승인되었습니다.");
+}
+function rejectProposal(i){
+  proposals[i].st='반려';proposals[i].stc='b-normal';
+  renderContent();toast("제안이 반려 처리되었습니다.");
+}
+function openProposalForm(){
+  const html=`
+  <div class="mbar">
+    <button class="btn grey sm" onclick="resetForm('pForm')">⟳ 초기화</button>
+    <button class="btn sm" onclick="closeModal()">✕ 닫기</button>
+    <span class="mbar-title">신규 제품 제안 등록</span>
+  </div>
+  <div class="mbody" id="pForm">
+    <div class="sec"><div class="sec-h">❏ 기본정보</div>
+      <div class="frow c3">
+        <div class="fld"><label>제안 제목</label><input id="pTitle" placeholder="제품명 / 제안 제목"></div>
+        <div class="fld"><label>공급사명</label><input id="pCo" placeholder="공급사명"></div>
+        <div class="fld"><label>제안일</label><input id="pDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+      </div>
+      <div class="frow c1">
+        <div class="fld"><label>제안 내용</label><textarea id="pDesc" placeholder="제품 사양, 기대 효과, 참고 품목코드 등 상세 내용을 기재하십시오."></textarea></div>
+      </div>
+    </div>
+    <div class="sec"><div class="sec-h">❏ 첨부 서류</div>
+      <div class="frow c3">
+        <div class="fld"><label>MSDS 파일</label>${renderFileTags('prop_new_MSDS')}</div>
+        <div class="fld"><label>TDS 파일</label>${renderFileTags('prop_new_TDS')}</div>
+        <div class="fld"><label>COA 파일</label>${renderFileTags('prop_new_COA')}</div>
+      </div>
+    </div>
+    <div class="sec"><div class="sec-h">❏ 관련 소싱 과제 연동 (선택)</div>
+      <div class="frow c1">
+        <div class="fld"><label>연관 소싱 과제</label>
+          <select id="pRelSrc"><option value="">-- 없음 (독립 제안) --</option>
+            ${sourcing.map(s=>`<option value="${s.id}">${esc(s.t)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    ${(()=>{
+    const kpi=supplierKPI[sid];
+    if(!kpi)return '';
+    const mxQ=Math.max(...kpi.quality),mxD=Math.max(...kpi.delivery);
+    const lastQ=kpi.quality[kpi.quality.length-1],lastD=kpi.delivery[kpi.delivery.length-1];
+    const months=['1월','2월','3월','4월','5월','6월'];
+    return `<div style="margin-top:20px;padding:16px;background:#f8fafc;border-radius:8px;border:1px solid var(--line)">
+      <div class="sec-h" style="margin-bottom:14px">📊 공급사 KPI (최근 6개월)</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+        <div style="background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">납기준수율 (최근)</div>
+          <div style="font-size:18px;font-weight:700;color:var(--green)">${lastD}%</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">품질합격률 (최근)</div>
+          <div style="font-size:18px;font-weight:700;color:var(--hblue)">${lastQ}%</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">누적 거래건수</div>
+          <div style="font-size:18px;font-weight:700;color:var(--navy)">${kpi.orders}건</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:6px">품질합격률 추이</div>
+          <div class="kpi-mini">${kpi.quality.map(v=>`<div class="kpi-mini-bar" style="height:${Math.round(v/mxQ*46)+4}px;background:var(--hblue);opacity:.7"></div>`).join('')}</div>
+          <div class="kpi-labels"><span>${months[0]}</span><span>${months[months.length-1]}</span></div>
+        </div>
+        <div><div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:6px">납기준수율 추이</div>
+          <div class="kpi-mini">${kpi.delivery.map(v=>`<div class="kpi-mini-bar" style="height:${Math.round(v/mxD*46)+4}px;background:var(--green);opacity:.7"></div>`).join('')}</div>
+          <div class="kpi-labels"><span>${months[0]}</span><span>${months[months.length-1]}</span></div>
+        </div>
+      </div>
+    </div>`;
+  })()}
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn grey" onclick="closeModal()">닫기</button>
+    <button class="btn green" onclick="submitProposal()">💾 제안 등록</button>
+  </div>`;
+  openModal(html,false);
+}
+function submitProposal(){
+  const t=document.getElementById('pTitle').value.trim();
+  const co=document.getElementById('pCo').value.trim();
+  const d=document.getElementById('pDate').value;
+  const desc=document.getElementById('pDesc').value.trim();
+  if(!t||!co){toast('⚠ 제목과 공급사명은 필수입니다.');return;}
+  const msds=getFiles('prop_new_MSDS').length;
+  const tds=getFiles('prop_new_TDS').length;
+  const coa=getFiles('prop_new_COA').length;
+  const relSrcEl=document.getElementById('pRelSrc');
+  const relatedSrcId=relSrcEl?relSrcEl.value:'';
+  const newId='p'+(Date.now());
+  const newProp={id:newId,t,co,d,st:'검토대기',stc:'b-wait',desc,
+    docs:{MSDS:msds,TDS:tds,COA:coa},ai:null,fb:null,
+    relatedSrcId,owner:currentRole==='supplier'?'supplier':'other'};
+  proposals.unshift(newProp);
+  // Move files from temp key to real key
+  ['MSDS','TDS','COA'].forEach(k=>{fileStore['prop_'+newId+'_'+k]=getFiles('prop_new_'+k);delete fileStore['prop_new_'+k];});
+  // Link to sourcing task
+  if(relatedSrcId){const s=sourcing.find(x=>x.id===relatedSrcId);if(s){if(!s.linkedProposals)s.linkedProposals=[];s.linkedProposals.push(newId);}}
+  logAudit('제품 제안 등록',t,`${co} 제출`);
+  if(currentRole==='supplier'){
+    const fileDesc=['MSDS','TDS','COA'].map(k=>`${k}: ${getFiles('prop_'+newId+'_'+k).length?'첨부':'미첨부'}`).join(' / ');
+    pendingApprovals.unshift({id:'a'+(Date.now()),type:'proposal',typeLabel:'제품 제안',title:t,
+      co,d,status:'pending',detail:`${desc}\n• ${fileDesc}`,refId:newId,refType:'proposal'});
+    updateApprBadge();
+    addNotif('새 제품 제안 접수',`${co}이 "${t}" 제안서를 제출했습니다.`,'proposal',['admin']);
+    toast('✅ 제품 제안이 제출되었습니다. 관리자 승인 후 반영됩니다.');
+  } else {
+    toast('✅ 제품 제안이 등록되었습니다.');
+  }
+  closeModal();renderContent();
+}
+function resetForm(id){
+  document.querySelectorAll(`#${id} input, #${id} textarea, #${id} select`).forEach(el=>{
+    if(el.type==='date') el.value=new Date().toISOString().slice(0,10);
+    else if(el.tagName==='SELECT') el.selectedIndex=0;
+    else el.value='';
+  });
+}
+
+/* ════════════════════════════════════════════
+   SOURCING CENTER
+════════════════════════════════════════════ */
+function getVisibleSourcing(){
+  let list = currentRole==='technical' ? sourcing.filter(s=>s.techTeam) : sourcing;
+  const {q,lv,stt}=searchState.src;
+  if(q) list=list.filter(s=>(s.t+s.body).toLowerCase().includes(q.toLowerCase()));
+  if(lv) list=list.filter(s=>s.lv===lv);
+  if(stt) list=list.filter(s=>s.stt===stt);
+  return list;
+}
+function renderSrc(){
+  const isSup=currentRole==='supplier';
+  const visSrc=getVisibleSourcing();
+  const {q,lv,stt}=searchState.src;
+  let h=`<div class="page-title"><span>소싱 센터 <span class="demo-flag">DEMO</span></span>`;
+  if(!isSup) h+=`<button class="btn" onclick="openSourcingForm()">✎ 소싱 과제 등록</button>`;
+  h+=`</div>
+  <div class="search-bar">
+    <input placeholder="🔍 과제명 / 키워드 검색" value="${esc(q)}" oninput="setSrcFilter('q',this.value)">
+    <select onchange="setSrcFilter('lv',this.value)">
+      <option value="">긴급도 전체</option>
+      <option value="긴급" ${lv==='긴급'?'selected':''}>🔴 긴급</option>
+      <option value="우선" ${lv==='우선'?'selected':''}>🟠 우선</option>
+      <option value="일반" ${lv==='일반'?'selected':''}>⚪ 일반</option>
+    </select>
+    <select onchange="setSrcFilter('stt',this.value)">
+      <option value="">상태 전체</option>
+      <option value="모집중" ${stt==='모집중'?'selected':''}>모집중</option>
+      <option value="검토중" ${stt==='검토중'?'selected':''}>검토중</option>
+      <option value="대체검토" ${stt==='대체검토'?'selected':''}>대체검토</option>
+      <option value="완료" ${stt==='완료'?'selected':''}>완료</option>
+    </select>
+    ${(q||lv||stt)?`<button class="btn grey sm" onclick="searchState.src={q:'',lv:'',stt:''};renderContent()">✕ 초기화</button>`:''}
+    <span class="s-count">${visSrc.length}건</span>
+  </div>
+  <div class="grid2">`;
+  if(visSrc.length===0){
+    h+=`<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">◎</div>
+      <div class="empty-title">검색 결과가 없습니다</div>
+      <div style="font-size:13px;margin-bottom:16px">다른 키워드나 필터를 시도해보세요</div>
+      ${(q||lv||stt)?`<button class="btn grey" onclick="searchState.src={q:'',lv:'',stt:''};renderContent()">✕ 필터 초기화</button>`:''}
+    </div>`;
+    h+=`</div>`;return h;
+  }
+  if(visSrc.length===0){
+    h+=`<div style="grid-column:1/-1" class="empty-state"><div class="empty-icon">◎</div><div class="empty-title">검색 결과가 없습니다</div><div style="font-size:13px;margin-bottom:16px;color:var(--muted)">다른 키워드나 필터를 시도해보세요</div>${(q||lv||stt)?`<button class="btn grey" onclick="searchState.src={q:'',lv:'',stt:''};renderContent()">✕ 필터 초기화</button>`:''}</div>`;
+    return h+'</div>';
+  }
+  visSrc.forEach(s=>{
+    h+=`<div class="src-card" onclick="openSourcingDetail('${s.id}')">
+      <div class="top"><span class="badge ${s.lvc}">${s.lv}</span><span class="date">${s.d}</span></div>
+      <h4>${esc(s.t)}</h4>
+      <div class="body">${esc(s.body)}</div>
+      <div class="foot">
+        <span class="st">상태: <b>${s.stt}</b></span>
+        <div class="acts" onclick="event.stopPropagation()">
+          ${!isSup?`<button class="btn ghost sm" onclick="openEval('${s.id}')">대체 진행</button>`:''}
+          <button class="btn red sm" onclick="openBidForm('${s.id}',event)">제안서 제출</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+
+/* 소싱과제 등록 폼 */
+function openSourcingForm(){
+  const html=`
+  <div class="mbar">
+    <button class="btn grey sm" onclick="resetForm('sForm')">⟳ 초기화</button>
+    <button class="btn sm" onclick="closeModal()">✕ 닫기</button>
+    <span class="mbar-title">소싱 과제 등록</span>
+  </div>
+  <div class="mbody" id="sForm">
+    <div class="sec"><div class="sec-h">❏ 과제 기본정보</div>
+      <div class="frow c2">
+        <div class="fld"><label>과제명</label><input id="sTitle" placeholder="소싱 과제명"></div>
+        <div class="fld"><label>긴급도</label>
+          <select id="sLv">
+            <option value="일반">일반</option>
+            <option value="우선">우선</option>
+            <option value="긴급">긴급</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow c2">
+        <div class="fld"><label>품목코드 (참조)</label><input id="sCode" placeholder="예: B01HN00256"></div>
+        <div class="fld"><label>발생일</label><input id="sDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+      </div>
+      <div class="frow c1">
+        <div class="fld"><label>소싱 내용 / 사양</label>
+          <textarea id="sBody" placeholder="필요 사양, 수량, 납기, 참고 품목코드 등 상세 내용을 기재하십시오." style="min-height:100px"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="sec"><div class="sec-h">❏ 기술팀 연관 과제</div>
+      <div class="frow c1">
+        <div class="fld"><label>기술연구소 연관 여부</label>
+          <select id="sTech"><option value="0">해당 없음</option><option value="1">해당 (기술팀 필터 표시)</option></select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn grey" onclick="closeModal()">닫기</button>
+    <button class="btn green" onclick="submitSourcing()">💾 과제 등록</button>
+  </div>`;
+  openModal(html, false);
+}
+function submitSourcing(){
+  const t=document.getElementById('sTitle').value.trim();
+  const body=document.getElementById('sBody').value.trim();
+  if(!t||!body){toast('⚠ 과제명과 소싱 내용은 필수입니다.');return;}
+  const lv=document.getElementById('sLv').value;
+  const lvcMap={일반:'b-normal',우선:'b-prior',긴급:'b-urgent'};
+  const d=document.getElementById('sDate').value;
+  const tech=document.getElementById('sTech').value==='1';
+  sourcing.unshift({id:'s'+(Date.now()),t,lv,lvc:lvcMap[lv],d,stt:'모집중',body,techTeam:tech});
+  closeModal();renderContent();
+  toast('✅ 소싱 과제가 등록되었습니다.');
+}
+
+/* 소싱 상세 탭 열기 */
+function openSourcingDetail(sid){
+  const s=sourcing.find(x=>x.id===sid);
+  if(!s) return;
+  // Check if already open
+  const existing=tabs.find(t=>t.type==='sourcing-detail'&&t.data.id===sid);
+  if(existing){activateTab(existing.id);return;}
+  const id='tab'+(++tabCounter);
+  const shortTitle='소싱-'+s.t.slice(0,12)+(s.t.length>12?'…':'');
+  tabs.push({id, title:shortTitle, type:'sourcing-detail', data:s, innerTab:0});
+  activateTab(id);
+}
+
+/* 소싱 상세 화면 (ERP 스타일) */
+function renderSourcingDetail(s, tabId, innerTab){
+  const tab=tabs.find(t=>t.id===tabId);
+  const inner=tab?tab.innerTab:0;
+
+  let innerContent='';
+  if(inner===0){
+    // 소싱 개요
+    innerContent=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:16px">
+      <div>
+        <div class="sec-h" style="margin-bottom:10px">과제 정보</div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <tr><td style="padding:8px;background:#f6f8fb;border:1px solid var(--line);font-weight:600;width:35%;color:#46546b">과제명</td><td style="padding:8px;border:1px solid var(--line)">${esc(s.t)}</td></tr>
+          <tr><td style="padding:8px;background:#f6f8fb;border:1px solid var(--line);font-weight:600;color:#46546b">긴급도</td><td style="padding:8px;border:1px solid var(--line)"><span class="badge ${s.lvc}">${s.lv}</span></td></tr>
+          <tr><td style="padding:8px;background:#f6f8fb;border:1px solid var(--line);font-weight:600;color:#46546b">발생일</td><td style="padding:8px;border:1px solid var(--line)">${s.d}</td></tr>
+          <tr><td style="padding:8px;background:#f6f8fb;border:1px solid var(--line);font-weight:600;color:#46546b">현재 상태</td><td style="padding:8px;border:1px solid var(--line)"><b>${s.stt}</b></td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="sec-h" style="margin-bottom:10px">소싱 요건</div>
+        <div style="background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:14px;font-size:13px;line-height:1.7;color:#3a4759;min-height:100px">${esc(s.body)}</div>
+      </div>
+    </div>
+    <div class="sec-h" style="margin-bottom:10px">진행 현황</div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:18px">
+      ${['모집중','검토중','대체검토','협상중','완료'].map((st,i)=>{
+        const active=s.stt===st;
+        return `<div style="display:flex;align-items:center;gap:6px">
+          <div style="width:32px;height:32px;border-radius:50%;background:${active?'var(--hblue)':'#dde3ec'};color:${active?'#fff':'#9aabb8'};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;border:2px solid ${active?'var(--hblue)':'#cdd5e1'}">${i+1}</div>
+          <span style="font-size:12px;color:${active?'var(--hblue)':'#9aabb8'};font-weight:${active?700:400}">${st}</span>
+          ${i<4?`<span style="color:#cdd5e1">→</span>`:''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  } else if(inner===1){
+    // 참여 공급사
+    innerContent=`
+    <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+      <div class="sec-h" style="margin-bottom:0">참여 공급사 현황</div>
+      <button class="btn sm" onclick="toast('공급사 초대 발송 (데모)')">✉ 공급사 초대</button>
+    </div>
+    <table class="det-table"><thead><tr>
+      <th>No</th><th>공급사명</th><th>소재지</th><th>주요 품종</th><th>제안서 제출</th><th>상태</th><th>비고</th>
+    </tr></thead><tbody>
+      <tr><td>1</td><td class="l">SINOPEC</td><td>중국</td><td>합성고무/SBR</td><td>제출완료</td><td><span class="chip">검토중</span></td><td>-</td></tr>
+      <tr><td>2</td><td class="l">(주)부미</td><td>대한민국</td><td>자동차부품</td><td>미제출</td><td><span class="chip wait">대기</span></td><td>-</td></tr>
+      <tr><td>3</td><td class="l">신규 업체</td><td>-</td><td>-</td><td>-</td><td><span class="chip wait">미초대</span></td><td><button class="btn ghost sm" onclick="toast('공급사 선택 (데모)')">추가</button></td></tr>
+    </tbody></table>`;
+  } else if(inner===2){
+    // 평가 현황
+    let rows='';
+    evalRows.forEach((r,ri)=>{
+      rows+=`<tr>
+        <td class="l">${esc(r.cat)}</td><td>${esc(r.tech)}</td><td>${esc(r.maker)}</td><td>${esc(r.pn)}</td><td>${esc(r.cust)}</td>
+        <td><span class="stg done" onclick="toast('LAB 샘플요청 완료')"><span class="dot">●</span>${esc(r.lab)}<span class="ar">▶</span></span></td>
+        <td><span class="stg" onclick="toast('LAB 평가 진행 (데모)')"><span class="dot">●</span>대기<span class="ar">▶</span></span></td>
+        <td><span class="stg" onclick="toast('성능평가 진행 (데모)')"><span class="dot">●</span>대기<span class="ar">▶</span></span></td>
+      </tr>`;
+    });
+    innerContent=`
+    <table class="eval-tbl"><thead><tr>
+      <th>품종</th><th>기술주관</th><th>MAKER</th><th>품명</th><th>고객사</th>
+      <th>LAB 샘플요청</th><th>LAB 평가</th><th>성능평가</th>
+    </tr></thead><tbody>${rows}</tbody></table>
+    <div class="act-card"><h6>🧪 LAB 평가 샘플 요청</h6>
+      <div class="act-row">
+        <select class="filebox"><option>SOLPRIMA N550</option><option>LINK LK-5050</option></select>
+        <input class="filebox" placeholder="요청 수량/납기 (예: 5kg / 4월 3주)">
+        <button class="btn sm" onclick="toast('LAB 평가 샘플 요청이 계열사에 발송되었습니다.')">샘플 요청</button>
+      </div>
+    </div>`;
+  } else if(inner===3){
+    // 제안서
+    innerContent=`
+    <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+      <div class="sec-h" style="margin-bottom:0">접수된 제안서</div>
+      <button class="btn sm" onclick="openBidForm('${s.id}',null)">+ 제안서 제출</button>
+    </div>
+    <table class="det-table"><thead><tr>
+      <th><input type="checkbox" class="chk"></th><th>No</th><th>제출일</th><th>공급사</th><th>제안 금액</th><th>납기</th><th>첨부파일</th><th>상태</th>
+    </tr></thead><tbody>
+      <tr>
+        <td><input type="checkbox" class="chk"></td><td>1</td><td>2026-06-16</td>
+        <td class="l">SINOPEC</td><td>협의</td><td>4주</td>
+        <td>${getFiles('bid_'+s.id+'_0').map((f,i)=>`<span class="file-tag" onclick="previewFile('bid_${s.id}_0',${i})">📄 <span class="ft-name">${esc(f.name)}</span></span>`).join('')||'<span style="color:#aab;font-size:12px">없음</span>'}</td>
+        <td><span class="chip">검토중</span></td>
+      </tr>
+      ${(pendingApprovals.filter(a=>a.refId===s.id&&a.type==='bid')).map((a,bi)=>`<tr>
+        <td><input type="checkbox" class="chk"></td><td>${bi+2}</td><td>${a.d}</td>
+        <td class="l">${esc(a.co)}</td><td>협의</td><td>-</td>
+        <td>${getFiles('bid_'+a.id).map((f,i)=>`<span class="file-tag" onclick="previewFile('bid_${a.id}',${i})">📄 <span class="ft-name">${esc(f.name)}</span></span>`).join('')||'<span style="color:#aab;font-size:12px">없음</span>'}</td>
+        <td><span class="chip wait">${a.status==='pending'?'승인대기':a.status==='approved'?'승인':'반려'}</span></td>
+      </tr>`).join('')}
+    </tbody></table>
+    ${(proposals.filter(p=>p.relatedSrcId===s.id)).length>0?`
+    <div class="sec-h" style="margin:14px 0 10px">연동된 제품 제안</div>
+    ${proposals.filter(p=>p.relatedSrcId===s.id).map(p=>`<div class="lrow" style="border:1px solid var(--line);border-radius:6px;margin-bottom:6px;background:#fff" onclick="navGo('prod')">
+      <div><div class="lt">${esc(p.t)}</div><div class="ls">${esc(p.co)} | ${p.d}</div></div>
+      <span class="badge ${p.stc}">${p.st}</span>
+    </div>`).join('')}`:``}
+    <div style="font-size:11.5px;color:#9aa6b8;margin-top:8px">※ 제안서는 검토 후 평가 현황 탭에 반영됩니다.</div>`;
+  }
+
+  const innerTabs=['소싱 개요','참여 공급사','평가 현황','제안서'];
+  let tabsHtml=innerTabs.map((t,i)=>
+    `<div class="det-tab${i===inner?' active':''}" onclick="setInnerTab('${tabId}',${i})">${t}</div>`
+  ).join('');
+
+  return `
+  <div class="page-title" style="margin-bottom:12px">
+    <span>${esc(s.t)} <span class="badge ${s.lvc}">${s.lv}</span></span>
+  </div>
+  <div class="det-toolbar">
+    <button class="btn grey sm" onclick="toast('조회 완료')">🔍 조회</button>
+    <button class="btn sm" onclick="toast('저장되었습니다.')">💾 저장</button>
+    <button class="btn grey sm" onclick="toast('초기화 (데모)')">⟳ 초기화</button>
+    <button class="btn grey sm" onclick="closeTab('${tabId}',null)">✕ 닫기</button>
+  </div>
+  <div class="det-search">
+    <div class="s-title">[ Search ]</div>
+    <div class="s-row">
+      <span class="s-label">발생일:</span>
+      <input type="date" value="2026-06-01" style="width:130px">
+      <span class="s-sep">~</span>
+      <input type="date" value="${new Date().toISOString().slice(0,10)}" style="width:130px">
+      <span class="s-label">긴급도:</span>
+      <select style="width:100px"><option>전체</option><option>긴급</option><option>우선</option><option>일반</option></select>
+      <span class="s-label">상태:</span>
+      <select style="width:100px"><option>전체</option><option>모집중</option><option>검토중</option><option>완료</option></select>
+    </div>
+  </div>
+  <div class="det-inner-tabs">${tabsHtml}</div>
+  <div class="det-body">${innerContent}</div>`;
+}
+
+function setInnerTab(tabId, idx){
+  const tab=tabs.find(t=>t.id===tabId);
+  if(tab){tab.innerTab=idx;}
+  renderContent();
+}
+
+/* 제안서 제출 폼 */
+function openBidForm(sid, e){
+  if(e) e.stopPropagation();
+  const s=sourcing.find(x=>x.id===sid);
+  const html=`
+  <div class="mbar">
+    <button class="btn grey sm" onclick="resetForm('bidForm')">⟳ 초기화</button>
+    <button class="btn sm" onclick="closeModal()">✕ 닫기</button>
+    <span class="mbar-title">제안서 제출 — ${esc(s?s.t:'')}</span>
+  </div>
+  <div class="mbody" id="bidForm">
+    <div class="sec"><div class="sec-h">❏ 공급사 정보</div>
+      <div class="frow c3">
+        <div class="fld"><label>공급사명</label><input id="bCo" value="${currentRole==='supplier'?'SINOPEC':''}" placeholder="공급사명"></div>
+        <div class="fld"><label>담당자</label><input id="bContact" placeholder="담당자명"></div>
+        <div class="fld"><label>연락처</label><input id="bPhone" placeholder="전화번호 / 이메일"></div>
+      </div>
+    </div>
+    <div class="sec"><div class="sec-h">❏ 제안 내용</div>
+      <div class="frow c2">
+        <div class="fld"><label>제안 금액</label><input id="bPrice" placeholder="예: 협의 / ₩1,200/kg"></div>
+        <div class="fld"><label>납기 가능일</label><input id="bDeadline" type="date"></div>
+      </div>
+      <div class="frow c1">
+        <div class="fld"><label>제안 상세</label>
+          <textarea id="bDesc" placeholder="사양 충족 여부, 재고 현황, 납기 조건 등 상세 내용을 기재하십시오." style="min-height:90px"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="sec"><div class="sec-h">❏ 첨부 파일</div>
+      ${renderFileTags('bid_new_'+sid)}
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn grey" onclick="closeModal()">닫기</button>
+    <button class="btn green" onclick="submitBid('${sid}')">📤 제안서 제출</button>
+  </div>`;
+  openModal(html, false);
+}
+function submitBid(sid){
+  const co=document.getElementById('bCo').value.trim();
+  const price=document.getElementById('bPrice').value.trim();
+  const desc=document.getElementById('bDesc').value.trim();
+  const deadline=document.getElementById('bDeadline').value;
+  if(!co){toast('⚠ 공급사명은 필수입니다.');return;}
+  const s=sourcing.find(x=>x.id===sid);
+  const aid='a'+(Date.now());
+  // Move temp files to bid key
+  fileStore['bid_'+aid]=getFiles('bid_new_'+sid)||[];
+  delete fileStore['bid_new_'+sid];
+  pendingApprovals.unshift({
+    id:aid,type:'bid',typeLabel:'소싱 응찰',
+    title:s?s.t:'소싱 과제',co,d:new Date().toISOString().slice(0,10),
+    status:'pending',
+    detail:`공급사: ${co}\n제안 금액: ${price||'협의'}\n납기: ${deadline||'미정'}\n${desc}`,
+    refId:sid,refType:'sourcing'
+  });
+  logAudit('소싱 응찰 제출',s?s.t:'소싱 과제',`${co} 제출`);
+  addNotif('소싱 응찰 접수',`${co}이 "${s?s.t:'소싱 과제'}"에 제안서를 제출했습니다.`,'bid',['admin']);
+  updateApprBadge();
+  closeModal();renderContent();
+  toast('✅ 제안서가 제출되었습니다. 관리자 승인 후 반영됩니다.');
+}
+
+/* 대체 진행 (평가 트래킹) */
+function openEval(sid){
+  const s=sourcing.find(x=>x.id===sid)||{t:'과제',body:''};
+  let rows='';
+  evalRows.forEach((r,ri)=>{
+    rows+=`<tr>
+      <td class="l">${esc(r.cat)}</td><td>${esc(r.tech)}</td><td>${esc(r.maker)}</td><td>${esc(r.pn)}</td><td>${esc(r.cust)}</td>
+      <td><span class="stg done" onclick="toast('LAB 샘플요청 완료')"><span class="dot">●</span>${esc(r.lab)}<span class="ar">▶</span></span></td>
+      <td><span class="stg" onclick="toast('LAB 평가 단계 진행 (데모)')"><span class="dot">●</span>대기<span class="ar">▶</span></span></td>
+      <td><span class="stg" onclick="toast('성능평가 진행 (데모)')"><span class="dot">●</span>대기<span class="ar">▶</span></span></td>
+    </tr>`;
+  });
+  const html=`
+  <div class="mbar">
+    <button class="btn grey sm" onclick="toast('초기화 (데모)')">⟳ 초기화</button>
+    <button class="btn sm" onclick="closeModal()">✕ 닫기</button>
+    <span class="mbar-title">대체 진행 — 평가 트래킹</span>
+  </div>
+  <div class="mbody">
+    <div class="sec-h" style="font-size:14px;margin-bottom:6px">소싱 과제 · ${esc(s.t)}</div>
+    <p style="font-size:12px;color:#5b6880;margin-bottom:16px">${esc(s.body)}</p>
+    <div class="sec-h" style="margin-bottom:10px">평가 진행 현황</div>
+    <table class="eval-tbl"><thead><tr>
+      <th>품종</th><th>기술주관</th><th>MAKER</th><th>품명</th><th>고객사</th>
+      <th>LAB 샘플요청</th><th>LAB 평가</th><th>성능평가</th>
+    </tr></thead><tbody>${rows}</tbody></table>
+    <div class="act-card"><h6>🧪 계열사 LAB 평가 샘플 요청</h6>
+      <p>계열사 기술연구소로 대체 후보 소재의 평가용 샘플 송부를 요청합니다.</p>
+      <div class="act-row">
+        <select class="filebox"><option>SOLPRIMA N550</option><option>LINK LK-5050</option></select>
+        <input class="filebox" placeholder="요청 수량/납기 (예: 5kg / 4월 3주)">
+        <button class="btn sm" onclick="toast('LAB 평가 샘플 요청이 발송되었습니다.')">샘플 요청 발송</button>
+      </div>
+    </div>
+    <div class="act-card"><h6>📄 평가 결과지 첨부</h6>
+      <p>LAB 평가 완료 후 결과 보고서(PDF·XLSX)를 업로드하여 HUB에 아카이브합니다.</p>
+      <div class="act-row">
+        <div class="filebox">선택된 파일 없음</div>
+        <button class="btn grey sm" onclick="toast('파일 선택 (데모)')">파일 선택</button>
+        <button class="btn green sm" onclick="toast('평가 결과지가 저장되었습니다.')">결과지 첨부</button>
+      </div>
+    </div>
+    <div class="act-card"><h6>🔧 공급처 개선 요청</h6>
+      <p>평가 결과 미흡 항목에 대해 공급처(MAKER)에 개선/보완을 요청합니다.</p>
+      <div class="act-row" style="margin-bottom:8px">
+        <select class="filebox"><option>SOLPRIMA</option><option>LINK</option></select>
+        <select class="filebox"><option>인장강도</option><option>내마모성</option><option>가공성</option><option>단가</option></select>
+      </div>
+      <textarea class="ta" style="margin-top:0" placeholder="개선 요청 상세 내용..."></textarea>
+      <div class="act-row" style="margin-top:8px;justify-content:flex-end">
+        <button class="btn red sm" onclick="toast('공급처 개선 요청이 전송되었습니다.')">개선 요청 전송</button>
+      </div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn grey" onclick="closeModal()">닫기</button>
+    <button class="btn green" onclick="toast('대체 진행 현황이 저장되었습니다.');closeModal();">진행현황 저장</button>
+  </div>`;
+  openModal(html,true);
+}
+
+/* ════════════════════════════════════════════
+   SUPPLIER INVENTORY
+════════════════════════════════════════════ */
+function getVisibleSuppliers(){
+  let list = currentRole==='supplier' ? suppliers.filter(s=>s.mine) : suppliers;
+  const {q}=searchState.sup;
+  if(q) list=list.filter(s=>(s.n+s.tags.join(' ')+s.loc).toLowerCase().includes(q.toLowerCase()));
+  return list;
+}
+const supplierKPI={
+  sup1:{quality:[82,85,88,90,92,91],delivery:[78,80,85,88,92,94],orders:47,value:'₩180억'},
+  sup2:{quality:[90,92,88,94,95,93],delivery:[88,90,92,94,96,95],orders:23,value:'₩45억'},
+  sup3:{quality:[85,87,89,88,91,90],delivery:[82,85,88,90,88,92],orders:12,value:'₩28억'},
+  sup4:{quality:[92,93,91,95,94,96],delivery:[90,92,95,93,96,97],orders:8,value:'₩18억'},
+  sup5:{quality:[88,86,90,92,91,93],delivery:[85,88,90,92,94,93],orders:15,value:'₩32억'},
+  sup6:{quality:[80,82,84,86,85,88],delivery:[75,78,80,82,85,84],orders:5,value:'₩12억'}
+};
+function renderSup(){
+  const isSup=currentRole==='supplier';
+  const visSup=getVisibleSuppliers();
+  let h=`<div class="page-title"><span>공급망 인벤토리 <span class="demo-flag">DEMO</span></span>`;
+  // 공급처도 자기 회사 신규 등록 가능
+  h+=`<button class="btn" onclick="openSupplierForm()">🏢 ${isSup?'내 회사 정보 등록/수정':'공급사 신규 등록'}</button>`;
+  h+=`</div>`;
+  if(!isSup){
+    const sq=searchState.sup.q;
+    h+=`<div class="search-bar">
+      <input placeholder="🔍 업체명 / 취급품종 / 소재지 검색" value="${esc(sq)}" oninput="setSupFilter('q',this.value)">
+      ${sq?`<button class="btn grey sm" onclick="searchState.sup.q='';renderContent()">✕ 초기화</button>`:''}
+      <span class="s-count">${visSup.length}개사</span>
+    </div>`;
+  }
+  if(isSup&&visSup.length===0){
+    h+=`<div style="text-align:center;padding:60px;color:var(--muted)">
+      <div style="font-size:40px;margin-bottom:16px">🏢</div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:8px">등록된 회사 정보가 없습니다</div>
+      <div style="font-size:13px;margin-bottom:20px">위 '내 회사 정보 등록/수정' 버튼을 눌러 공급사 정보를 등록하십시오.</div>
+      <button class="btn" onclick="openSupplierForm()">🏢 회사 정보 등록</button>
+    </div>`;
+    return h;
+  }
+  h+=`<div class="grid3">`;
+  visSup.forEach(s=>{
+    const av=(s.n.match(/[A-Za-z가-힣]/)||[s.n[0]])[0];
+    h+=`<div class="sup">
+      <div class="sh">
+        <div class="av">${esc(av)}</div>
+        <div><div class="sn">${esc(s.n)}</div><div class="loc">🌐 ${esc(s.loc)}</div></div>
+      </div>
+      <div style="font-size:11px;color:#74819a;margin-bottom:6px">취급 품종</div>
+      <div class="tags">${s.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+      <div class="fin">
+        <div><div class="fl">연 매출</div><div class="fv">${s.rev}</div></div>
+        <div style="text-align:right"><div class="fl">영업이익</div><div class="fv b">${s.op}</div></div>
+      </div>
+      <button class="det-btn" onclick="openSupplierDetail('${s.id}')">상세 정보 보기</button>
+    </div>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+
+function openSupplierDetail(sid){
+  const s=suppliers.find(x=>x.id===sid);
+  if(!s) return;
+  const av=(s.n.match(/[A-Za-z가-힣]/)||[s.n[0]])[0];
+  const html=`
+  <div class="mbar">
+    <button class="btn sm" onclick="closeModal()">✕ 닫기</button>
+    <span class="mbar-title">공급사 상세 — ${esc(s.n)}</span>
+  </div>
+  <div class="mbody">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--line)">
+      <div style="width:56px;height:56px;border-radius:10px;background:#eaf1fb;color:var(--hblue);font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${esc(av)}</div>
+      <div>
+        <div style="font-size:18px;font-weight:700;color:var(--navy)">${esc(s.n)}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px">🌐 ${esc(s.loc)}</div>
+      </div>
+    </div>
+    <div class="frow c2">
+      <div><div class="sec-h" style="margin-bottom:10px">기업 정보</div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <tr><td style="padding:8px;background:#f6f8fb;border:1px solid var(--line);font-weight:600;color:#46546b;width:40%">소재지</td><td style="padding:8px;border:1px solid var(--line)">${esc(s.loc)}</td></tr>
+          <tr><td style="padding:8px;background:#f6f8fb;border:1px solid var(--line);font-weight:600;color:#46546b">연 매출</td><td style="padding:8px;border:1px solid var(--line)">${s.rev}</td></tr>
+          <tr><td style="padding:8px;background:#f6f8fb;border:1px solid var(--line);font-weight:600;color:#46546b">영업이익</td><td style="padding:8px;border:1px solid var(--line);color:var(--hblue);font-weight:700">${s.op}</td></tr>
+        </table>
+      </div>
+      <div><div class="sec-h" style="margin-bottom:10px">취급 품종</div>
+        <div class="tags" style="margin:0">${s.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+      </div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn grey" onclick="closeModal()">닫기</button>
+    <button class="btn" onclick="closeModal();openSupplierForm('${sid}')">✎ 정보 수정</button>
+  </div>`;
+  openModal(html, false);
+}
+
+function F(label,ph){return `<div class="fld"><label>${label}</label><input placeholder="${ph||''}"></div>`;}
+function Fv(label,val){return `<div class="fld"><label>${label}</label><input value="${esc(val)}"></div>`;}
+
+function openSupplierForm(editId){
+  const isEdit=!!editId;
+  const s=isEdit?suppliers.find(x=>x.id===editId):null;
+  const isSup=currentRole==='supplier';
+  const html=`
+  <div class="mbar">
+    <button class="btn grey sm" onclick="resetForm('supForm')">⟳ 초기화</button>
+    <button class="btn sm" onclick="closeModal()">✕ 닫기</button>
+    <span class="mbar-title">${isEdit?'공급사 정보 수정':'공급사 신규 등록'}</span>
+  </div>
+  <div class="mtabs">
+    <div class="mtab active">신규업체 관리</div>
+    <div class="mtab" onclick="toast('소싱 대상 품목 탭 (데모)')">소싱 대상 품목</div>
+  </div>
+  <div class="mbody" id="supForm">
+    <div class="docrow">
+      <label>문서번호</label>
+      <input id="supDocNo" placeholder="(자동생성)" value="${isEdit?s.id:''}">
+      <button class="btn sm" onclick="toast('문서 조회 완료')">🔍 조회</button>
+      <button class="btn green sm" onclick="saveSupplierForm(${isEdit?`'${editId}'`:'null'})">💾 저장</button>
+    </div>
+    <div class="basegrid">
+      <div>
+        <div class="sec"><div class="sec-h">❏ 기본정보</div>
+          <div class="frow c3">
+            ${Fv('작성자','윤여진')}${Fv('소속','전략구매팀')}${Fv('작성일자',new Date().toISOString().slice(0,10))}
+          </div>
+        </div>
+      </div>
+      <div class="logobox">
+        <div class="lh">회사로고 <span style="color:var(--red)">(저장 필수)</span></div>
+        <div class="logodrop">
+          <button class="btn sm" onclick="toast('이미지 선택 (데모)')">이미지를 선택하여 주세요.</button>
+          <div class="hint">PNG / JPG, 최대 2MB</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec"><div class="sec-h">❏ 출처</div>
+      <div class="frow c2">${F('박람회년도','예: 2026')}${F('박람회명','예: KOPLAS 2026')}</div>
+    </div>
+    <div class="sec"><div class="sec-h">❏ 업체정보</div>
+      <div class="frow c1"><div class="fld"><label>업체명</label><input id="supName" placeholder="업체명" value="${isEdit?esc(s.n):''}"></div></div>
+      <div class="frow c1"><div class="fld"><label>산업군</label><input placeholder="산업군"></div></div>
+      <div class="frow c1"><div class="fld"><label>대표자</label><input placeholder="대표자"></div></div>
+      <div class="frow">${F('소재지')}${F('공장')}${F('설립일/업력')}${F('홈페이지')}</div>
+      <div class="frow c2"><div class="fld span2"><label>주요생산 제품</label><input id="supTags" placeholder="예: 합성고무, SBR, 고무원료" value="${isEdit?s.tags.join(', '):''}"></div></div>
+      <div class="sec-h sub">– 매출규모 [연간]</div>
+      <div class="frow">${F('외화')}
+        <div class="fld"><label>원화</label><input id="supRev" placeholder="예: ₩150,000억" value="${isEdit?s.rev:''}"></div>
+        <div class="fld"><label>영업이익</label><input id="supOp" placeholder="예: ₩8,500억" value="${isEdit?s.op:''}"></div>
+        ${F('상장여부')}
+      </div>
+      <div class="sec-h sub">– 담당자</div>
+      <div class="frow c3">${F('이름')}${F('E-MAIL')}${F('전화번호')}</div>
+    </div>
+    <div class="sec"><div class="sec-h">❏ 제품정보</div>
+      <div class="frow c3">${F('품종 대구분')}${F('품종 소구분')}${F('Matching 품목')}</div>
+      <div class="frow c3">${F('생산 CAPA')}${F('가격수준')}<div class="fld"></div></div>
+      <div class="frow c2">
+        <div class="fld"><label>강점</label><textarea></textarea></div>
+        <div class="fld"><label>약점</label><textarea></textarea></div>
+      </div>
+      <div class="sec-h sub">– 주요고객</div>
+      <div class="frow c2">${F('글로벌')}${F('한국')}</div>
+    </div>
+    <div class="sec"><div class="sec-h">❏ 영업관련</div>
+      <div class="frow c3">${F('한국수출이력')}${F('AGENT 여부')}${F('판권협의')}</div>
+    </div>
+    <div class="sec"><div class="sec-h">❏ 기타</div>
+      <div class="frow">${F('주요 생산원료')}${F('원료매입처')}${F('자본금')}${F('유동비율')}</div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn grey" onclick="closeModal()">닫기</button>
+    <button class="btn green" onclick="saveSupplierForm(${isEdit?`'${editId}'`:'null'})">💾 저장</button>
+  </div>`;
+  openModal(html,true);
+}
+
+function saveSupplierForm(editId){
+  const name=document.getElementById('supName').value.trim();
+  if(!name){toast('⚠ 업체명은 필수입니다.');return;}
+  const tagsRaw=document.getElementById('supTags').value;
+  const tags=tagsRaw.split(/[,，]/).map(t=>t.trim()).filter(Boolean);
+  const rev=document.getElementById('supRev').value||'-';
+  const op=document.getElementById('supOp').value||'-';
+
+  if(editId){
+    const s=suppliers.find(x=>x.id===editId);
+    if(s){s.n=name;s.tags=tags;s.rev=rev;s.op=op;}
+    toast('✅ 공급사 정보가 수정되었습니다.');
+    closeModal();renderContent();
+  } else {
+    const isSup=currentRole==='supplier';
+    const newId='sup'+(Date.now());
+    const newSup={id:newId,n:name,loc:'대한민국',tags,rev,op,mine:isSup,approved:!isSup};
+    suppliers.push(newSup);
+    if(isSup){
+      // 공급사가 직접 등록 → 관리자 승인 필요
+      pendingApprovals.unshift({
+        id:'a'+(Date.now()),type:'supplier',typeLabel:'공급사 등록',title:`신규 공급사 등록 요청 — ${name}`,
+        co:name,d:new Date().toISOString().slice(0,10),status:'pending',
+        detail:`업체명: ${name}\n소재지: 대한민국\n취급 품종: ${tags.join(', ')}\n연매출: ${rev}\n영업이익: ${op}`,
+        refId:newId,refType:'supplier'
+      });
+      updateApprBadge();
+      toast('✅ 공급사 등록 요청이 제출되었습니다. 관리자 승인 후 인벤토리에 표시됩니다.');
+    } else {
+      newSup.approved=true;
+      toast('✅ 공급사 정보가 등록되었습니다.');
+    }
+    closeModal();renderContent();
+  }
+}
+
+/* ════════════════════════════════════════════
+   WORKPLACE HOME
+════════════════════════════════════════════ */
+const workplace={
+  admin:{
+    pinned:[{type:'src',id:'s1',label:'자동차 호스 편조사 소싱'},{type:'src',id:'s2',label:'PAD/SLEEVE DETECTOR'},{type:'prop',id:'p2',label:'T1XX BRACKET 3202-2525'}],
+    todos:[{id:'t1',text:'SINOPEC SBR1502 평가 검토',done:false},{id:'t2',text:'자동차 호스 편조사 견적 확인',done:false},{id:'t3',text:'T1XX BRACKET 내구성 테스트 확인',done:false},{id:'t4',text:'분기 보고서 작성',done:true}],
+    note:'• Q2 소싱 목표: 원가 5% 절감\n• 긴급 소싱 3건 처리 필요\n• 기술팀 평가 일정 확인 要'
+  },
+  technical:{
+    pinned:[{type:'src',id:'s1',label:'자동차 호스 편조사 소싱'},{type:'src',id:'s3',label:'VULCANIZATION CONTROL SYSTEM'}],
+    todos:[{id:'t5',text:'SBR1502 기술 스펙 검토',done:true},{id:'t6',text:'T1XX BRACKET 진동 내구성 테스트',done:false},{id:'t7',text:'SOLPRIMA N550 LAB 보고서 제출',done:false}],
+    note:'• 현재 평가 대상: SOLPRIMA N550, LINK LK-5050\n• 평가 기한: 6/30'
+  },
+  supplier:{
+    pinned:[{type:'src',id:'s1',label:'자동차 호스 편조사 소싱'}],
+    todos:[{id:'t8',text:'자동차 호스 편조사 응찰서 제출',done:false},{id:'t9',text:'SBR1502 MSDS 업데이트',done:true},{id:'t10',text:'납기 조건 재확인',done:false}],
+    note:'• 납기 가능 일정: 4주 이내\n• 재고 현황: 2톤 보유'
+  }
+};
+function saveToLS(){
+  try{
+    const data={
+      todos:{},notes:{}
+    };
+    Object.keys(workplace).forEach(r=>{
+      data.todos[r]=workplace[r].todos;
+      data.notes[r]=workplace[r].note;
+    });
+    localStorage.setItem('hwh_wp',JSON.stringify(data));
+  }catch(e){}
+}
+function loadFromLS(){
+  try{
+    const d=JSON.parse(localStorage.getItem('hwh_wp')||'null');
+    if(!d)return;
+    if(d.todos)Object.keys(d.todos).forEach(r=>{if(workplace[r])workplace[r].todos=d.todos[r];});
+    if(d.notes)Object.keys(d.notes).forEach(r=>{if(workplace[r])workplace[r].note=d.notes[r];});
+  }catch(e){}
+}
+function toggleTodo(role,id){const wp=workplace[role];const item=wp.todos.find(t=>t.id===id);if(item)item.done=!item.done;saveToLS();renderContent();}
+function addTodo(role){const inp=document.getElementById('newTodo');if(!inp||!inp.value.trim())return;workplace[role].todos.push({id:'t'+Date.now(),text:inp.value.trim(),done:false});saveToLS();renderContent();}
+function saveNote(role){const ta=document.getElementById('wpNote');if(ta)workplace[role].note=ta.value;saveToLS();toast('메모가 저장되었습니다.');}
+function renderHome(){
+  const wp=workplace[currentRole];const meta=roleMeta[currentRole];
+  const pendCnt=getPendingCount();const unread=unreadCount();
+  let h=`<div class="page-title">🏠 ${esc(meta.label)}의 워크플레이스 <span class="demo-flag">WORKPLACE</span></div>`;
+  h+=`<div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+    ${currentRole==='admin'?`<div class="stat" style="flex:1;min-width:140px;cursor:pointer;border-top-color:${pendCnt>0?'var(--red)':'var(--hblue)'}" onclick="navGo('appr')"><div><div class="lab">승인 대기</div><div class="num" style="color:${pendCnt>0?'var(--red)':'var(--navy)'}">${pendCnt}</div></div><div class="em">📥</div></div>`:''}
+    <div class="stat" style="flex:1;min-width:140px"><div><div class="lab">진행중 소싱</div><div class="num">${getVisibleSourcing().length}</div></div><div class="em">◎</div></div>
+    <div class="stat" style="flex:1;min-width:140px"><div><div class="lab">미읽은 알림</div><div class="num">${unread}</div></div><div class="em">🔔</div></div>
+    <div class="stat" style="flex:1;min-width:140px"><div><div class="lab">할 일 (미완료)</div><div class="num">${wp.todos.filter(t=>!t.done).length}</div></div><div class="em">✅</div></div>
+  </div>`;
+  h+=`<div class="wp-grid">`;
+  h+=`<div class="wp-card"><div class="wp-ch">📌 고정 항목 <span style="font-size:11px;color:var(--muted);font-weight:400">${wp.pinned.length}건</span></div>`;
+  wp.pinned.forEach(p=>{const icon=p.type==='src'?'◎':'▤';h+=`<div class="pin-item" onclick="${p.type==='src'?`openSourcingDetail('${p.id}')`:`navGo('prod')`}"><span class="pin-ico">${icon}</span>${esc(p.label)}</div>`;});
+  h+=`</div>`;
+  h+=`<div class="wp-card"><div class="wp-ch">✅ 할 일 <span style="font-size:11px;color:var(--muted);font-weight:400">${wp.todos.filter(t=>!t.done).length}/${wp.todos.length}</span></div>`;
+  wp.todos.forEach(t=>{h+=`<div class="todo-item${t.done?' done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo('${currentRole}','${t.id}')"><span>${esc(t.text)}</span></div>`;});
+  h+=`<div style="padding:8px 14px;border-top:1px solid #f0f2f6;display:flex;gap:6px"><input id="newTodo" placeholder="새 할 일 추가..." style="flex:1;border:1px solid var(--field);border-radius:4px;padding:5px 8px;font-size:12px"><button class="btn sm" onclick="addTodo('${currentRole}')">+</button></div></div>`;
+  h+=`<div class="wp-card"><div class="wp-ch">📝 메모 <button class="btn grey sm" onclick="saveNote('${currentRole}')" style="font-size:11px;padding:3px 8px">저장</button></div>
+    <textarea class="note-area" id="wpNote" placeholder="자유 메모...">${esc(wp.note)}</textarea>
+    <div style="border-top:1px solid var(--line);padding:10px 14px;font-size:11px;color:#74819a;font-weight:700">최근 활동</div>`;
+  auditLog.slice(0,5).forEach(a=>{h+=`<div class="act-feed"><span class="act-dot"></span><div><span style="color:#26303f">${esc(a.action)}</span> — <span style="color:#74819a">${esc(a.target)}</span><div style="font-size:11px;color:#aab6c8">${a.ts}</div></div></div>`;});
+  h+=`</div></div>`;
+  h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px"><button class="btn ghost" onclick="navGo('src')">◎ 소싱 센터</button><button class="btn ghost" onclick="navGo('prod')">▤ 제품 제안</button><button class="btn ghost" onclick="navGo('chat')">💬 채팅</button><button class="btn ghost" onclick="navGo('cal')">📅 일정</button>${currentRole==='admin'?`<button class="btn ghost" onclick="navGo('appr')">📥 승인 관리</button>`:''}<button class="btn" onclick="openAdvSearch()">🔍 고급 검색</button></div>`;
+  return h;
+}
+/* ════════════════════════════════════════════
+   CALENDAR
+════════════════════════════════════════════ */
+let calEvents=[
+  {id:'e1',date:'2026-06-24',title:'소싱 마감',type:'red',detail:'자동차 호스 편조사 소싱 응찰 마감일'},
+  {id:'e2',date:'2026-06-26',title:'기술팀 평가 미팅',type:'blue',detail:'SBR1502 평가 결과 공유 미팅'},
+  {id:'e3',date:'2026-06-30',title:'공급사 방문',type:'green',detail:'SINOPEC 본사 방문 일정'},
+  {id:'e4',date:'2026-07-05',title:'분기 보고 준비',type:'blue',detail:'Q2 소싱 성과 보고서 제출 마감'},
+  {id:'e5',date:'2026-07-15',title:'신규 소싱 킥오프',type:'green',detail:'Q3 소싱 전략 논의'},
+  {id:'e6',date:'2026-07-10',title:'승인 검토 회의',type:'red',detail:'미결 제안서 일괄 검토'}
+];
+let calYear=2026,calMonth=5,calSelectedDate=null;
+function calNav(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}else if(calMonth<0){calMonth=11;calYear--;}renderContent();}
+function calGoToday(){const t=new Date();calYear=t.getFullYear();calMonth=t.getMonth();renderContent();}
+function selectCalDate(d){calSelectedDate=calSelectedDate===d?null:d;renderContent();}
+function removeEvent(id){calEvents=calEvents.filter(e=>e.id!==id);renderContent();}
+function showEventDetail(id){
+  const e=calEvents.find(x=>x.id===id);if(!e)return;
+  openModal(`<div class="mbar"><button class="btn sm" onclick="closeModal()">✕</button><span class="mbar-title">일정 상세</span></div>
+    <div class="mbody" style="padding:24px"><div style="font-size:17px;font-weight:700;color:var(--navy);margin-bottom:8px">${esc(e.title)}</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:14px">📅 ${e.date}</div>
+    <div style="font-size:13px;color:#3a4759;line-height:1.7">${esc(e.detail)}</div></div>
+    <div class="mfoot"><button class="btn grey" onclick="closeModal()">닫기</button><button class="btn red" onclick="removeEvent('${e.id}');closeModal()">삭제</button></div>`);
+}
+function openAddEvent(){openAddEventOn(new Date().toISOString().slice(0,10));}
+function openAddEventOn(dateStr){
+  openModal(`<div class="mbar"><button class="btn sm" onclick="closeModal()">✕</button><span class="mbar-title">일정 추가</span></div>
+    <div class="mbody" style="padding:20px"><div class="frow c2"><div class="fld"><label>일정 제목</label><input id="evTitle" placeholder="일정 제목"></div>
+    <div class="fld"><label>날짜</label><input id="evDate" type="date" value="${dateStr}"></div></div>
+    <div class="frow c1"><div class="fld"><label>색상</label><select id="evType"><option value="blue">🔵 파랑 (일반)</option><option value="red">🔴 빨강 (긴급)</option><option value="green">🟢 초록 (완료)</option></select></div></div>
+    <div class="frow c1"><div class="fld"><label>상세 내용</label><textarea id="evDetail" placeholder="일정 상세..."></textarea></div></div></div>
+    <div class="mfoot"><button class="btn grey" onclick="closeModal()">취소</button><button class="btn green" onclick="saveEvent()">저장</button></div>`);
+}
+function saveEvent(){
+  const title=document.getElementById('evTitle').value.trim();const date=document.getElementById('evDate').value;
+  const type=document.getElementById('evType').value;const detail=document.getElementById('evDetail').value.trim();
+  if(!title||!date){toast('⚠ 제목과 날짜는 필수입니다.');return;}
+  calEvents.push({id:'e'+Date.now(),date,title,type,detail});closeModal();renderContent();toast('✅ 일정이 추가되었습니다.');
+}
+function renderCal(){
+  const todayStr=new Date().toISOString().slice(0,10);
+  const firstDay=new Date(calYear,calMonth,1);const lastDay=new Date(calYear,calMonth+1,0);
+  const startDow=firstDay.getDay();const daysInMonth=lastDay.getDate();
+  const mStr=String(calMonth+1).padStart(2,'0');
+  const mNames=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  let h=`<div class="page-title">📅 일정 관리 <span class="demo-flag">DEMO</span></div>`;
+  h+=`<div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start"><div>`;
+  h+=`<div class="cal-nav"><button class="btn grey sm" onclick="calNav(-1)">◀ 이전달</button><span class="cal-title">${calYear}년 ${mNames[calMonth]}</span><button class="btn grey sm" onclick="calNav(1)">다음달 ▶</button><button class="btn ghost sm" onclick="calGoToday()">오늘</button><button class="btn sm" style="margin-left:auto" onclick="openAddEvent()">+ 일정 추가</button></div>`;
+  h+=`<div class="cal-grid">`;
+  ['일','월','화','수','목','금','토'].forEach((d,i)=>{h+=`<div class="cal-hdr ${i===0?'sun':i===6?'sat':''}">${d}</div>`;});
+  let cc=0;
+  for(let i=0;i<startDow;i++){h+=`<div class="cal-cell other-month"><div class="cal-day">${new Date(calYear,calMonth,0).getDate()-startDow+i+1}</div></div>`;cc++;}
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${calYear}-${mStr}-${String(d).padStart(2,'0')}`;const dow=(startDow+d-1)%7;
+    const isToday=ds===todayStr;const isSel=ds===calSelectedDate;
+    const evts=calEvents.filter(e=>e.date===ds);
+    h+=`<div class="cal-cell${isToday?' today':''}" style="${isSel?'outline:2px solid var(--hblue);outline-offset:-2px':''}" onclick="selectCalDate('${ds}')">`;
+    h+=`<div class="cal-day ${dow===0?'sun':dow===6?'sat':''}">${d}${isToday?'<span style="font-size:9px;background:var(--hblue);color:#fff;border-radius:3px;padding:0 3px;margin-left:2px">오늘</span>':''}</div>`;
+    h+=evts.map(e=>`<div class="cal-ev ${e.type}" onclick="event.stopPropagation();showEventDetail('${e.id}')" title="${esc(e.title)}">${esc(e.title)}</div>`).join('');
+    h+=`</div>`;cc++;
+  }
+  while(cc%7!==0){h+=`<div class="cal-cell other-month"></div>`;cc++;}
+  h+=`</div></div>`;
+  h+=`<div><div class="listcard"><div class="lhead">📌 이번 달 일정</div>`;
+  const mEvts=calEvents.filter(e=>e.date.startsWith(`${calYear}-${mStr}`)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(mEvts.length===0)h+=`<div style="padding:30px;text-align:center;color:var(--muted);font-size:13px">이번 달 일정이 없습니다</div>`;
+  else mEvts.forEach(e=>{h+=`<div class="lrow" onclick="showEventDetail('${e.id}')"><div><div style="display:flex;align-items:center;gap:7px"><span style="width:9px;height:9px;border-radius:50%;background:${e.type==='red'?'var(--red)':e.type==='green'?'var(--green)':'var(--hblue)'};flex-shrink:0;display:inline-block"></span><div class="lt">${esc(e.title)}</div></div><div class="ls" style="padding-left:16px">${e.date}</div></div><button class="btn grey sm" onclick="event.stopPropagation();removeEvent('${e.id}')">✕</button></div>`;});
+  h+=`</div>`;
+  if(calSelectedDate){
+    const dEvts=calEvents.filter(e=>e.date===calSelectedDate);
+    h+=`<div class="listcard" style="margin-top:14px"><div class="lhead">📅 ${calSelectedDate}</div>`;
+    if(dEvts.length===0)h+=`<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">일정 없음 <button class="btn sm" style="margin-left:8px;font-size:11px" onclick="openAddEventOn('${calSelectedDate}')">+ 추가</button></div>`;
+    else dEvts.forEach(e=>{h+=`<div class="lrow"><div><div class="lt">${esc(e.title)}</div><div class="ls">${esc(e.detail)}</div></div></div>`;});
+    h+=`</div>`;
+  }
+  h+=`</div></div>`;return h;
+}
+/* ════════════════════════════════════════════
+   CHAT
+════════════════════════════════════════════ */
+const chatChannels=[
+  {id:'ch1',name:'#전체-공지',icon:'📢',unread:2},{id:'ch2',name:'#소싱팀',icon:'◎',unread:0},
+  {id:'ch3',name:'#기술연구소',icon:'⚗',unread:1},{id:'ch4',name:'#SINOPEC',icon:'🤝',unread:0}
+];
+let activeChatCh='ch1';
+let chatMessages={
+  ch1:[{who:'신지우',role:'admin',text:'안녕하세요. 이번 주 긴급 소싱 3건 마감 예정입니다. 응찰 부탁드립니다.',ts:'09:15'},{who:'SINOPEC',role:'supplier',text:'네, 자동차 호스 편조사 건은 금일 오후 응찰 예정입니다.',ts:'09:32'},{who:'기술팀',role:'technical',text:'평가 준비 완료했습니다. 샘플 수령 즉시 착수 가능합니다.',ts:'10:05'}],
+  ch2:[{who:'신지우',role:'admin',text:'T1XX BRACKET 3202-2524 긴급 소싱 견적 오늘 내로 취합 부탁드립니다.',ts:'08:50'}],
+  ch3:[{who:'기술팀',role:'technical',text:'SBR1502 인장강도: 15.2MPa — 스펙 충족입니다.',ts:'11:20'},{who:'신지우',role:'admin',text:'수고하셨습니다. 결과 보고서 HUB 첨부 부탁드립니다.',ts:'11:35'}],
+  ch4:[{who:'SINOPEC',role:'supplier',text:'납기 조건 재확인 부탁드립니다. 4주 이내 가능합니다.',ts:'14:00'}]
+};
+function renderChat(){
+  const ch=chatChannels.find(c=>c.id===activeChatCh)||chatChannels[0];
+  const msgs=chatMessages[activeChatCh]||[];
+  const meLabel={admin:'신지우',technical:'기술팀',supplier:'SINOPEC'}[currentRole];
+  const avCol={admin:'var(--hblue)',technical:'var(--green)',supplier:'var(--orange)'};
+  let sbHtml=`<div class="chat-sb-head">채널</div>`;
+  chatChannels.forEach(c=>{sbHtml+=`<div class="chat-ch-item${c.id===activeChatCh?' active':''}" onclick="switchChat('${c.id}')">${c.icon} ${c.name}${c.unread>0?`<span class="ch-badge">${c.unread}</span>`:''}</div>`;});
+  const msgsHtml=msgs.map(m=>{
+    const isMe=m.who===meLabel;const avInit=(m.who.match(/[A-Za-z가-힣]/)||['?'])[0];const col=avCol[m.role]||'#74819a';
+    return `<div class="chat-msg${isMe?' me':''}"><div class="chat-av" style="background:${col}">${avInit}</div><div>${!isMe?`<div class="chat-who">${esc(m.who)}</div>`:''}<div class="chat-bubble">${esc(m.text)}</div><div class="chat-ts">${m.ts}</div></div></div>`;
+  }).join('');
+  let h=`<div class="page-title">💬 실시간 채팅 <span class="demo-flag">DEMO</span></div>`;
+  h+=`<div class="chat-wrap"><div class="chat-sb">${sbHtml}</div><div class="chat-main">`;
+  h+=`<div class="chat-head">${ch.icon} ${esc(ch.name)} <span style="font-size:12px;color:var(--muted);font-weight:400">· ${msgs.length}개 메시지</span></div>`;
+  h+=`<div class="chat-msgs" id="chatMsgs">${msgsHtml}</div>`;
+  h+=`<div class="chat-inp"><input id="chatInput" placeholder="메시지 입력... (Enter 전송)" onkeydown="if(event.key==='Enter')sendChatMsg()"><button class="btn sm" onclick="sendChatMsg()">전송</button><button class="btn grey sm" onclick="toast('파일 첨부 (데모)')">📎</button></div>`;
+  h+=`</div></div>`;return h;
+}
+function switchChat(id){const ch=chatChannels.find(c=>c.id===id);if(ch)ch.unread=0;activeChatCh=id;renderContent();setTimeout(()=>{const m=document.getElementById('chatMsgs');if(m)m.scrollTop=m.scrollHeight;},50);}
+function sendChatMsg(){
+  const inp=document.getElementById('chatInput');if(!inp||!inp.value.trim())return;
+  const meLabel={admin:'신지우',technical:'기술팀',supplier:'SINOPEC'}[currentRole];
+  if(!chatMessages[activeChatCh])chatMessages[activeChatCh]=[];
+  const now=new Date();const ts=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  chatMessages[activeChatCh].push({who:meLabel,role:currentRole,text:inp.value.trim(),ts});
+  inp.value='';renderContent();setTimeout(()=>{const m=document.getElementById('chatMsgs');if(m)m.scrollTop=m.scrollHeight;const i2=document.getElementById('chatInput');if(i2)i2.focus();},30);
+}
+/* ════════════════════════════════════════════
+   SURVEY
+════════════════════════════════════════════ */
+let surveys=[
+  {id:'sv1',title:'Q2 공급사 만족도 조사',status:'active',created:'2026-06-10',deadline:'2026-06-30',
+   questions:[{q:'전반적인 공급 품질에 만족하십니까?',opts:['매우 만족','만족','보통','불만족'],votes:[3,5,2,0]},{q:'납기 준수 수준은 어떻습니까?',opts:['항상 준수','대체로 준수','가끔 지연','자주 지연'],votes:[4,4,1,0]}],answered:false},
+  {id:'sv2',title:'화승HUB 플랫폼 사용 피드백',status:'active',created:'2026-06-15',deadline:'2026-07-15',
+   questions:[{q:'플랫폼 사용이 편리하십니까?',opts:['매우 편리','편리','보통','불편'],votes:[2,6,1,0]},{q:'가장 유용한 기능은?',opts:['소싱 센터','제품 제안','공급망 인벤토리','승인 관리'],votes:[5,3,2,2]}],answered:false}
+];
+let surveyView='list';let surveyAnswers={};
+function renderSurvey(){
+  let h=`<div class="page-title">📋 서베이 <span class="demo-flag">DEMO</span>${currentRole==='admin'?`<button class="btn sm" onclick="openCreateSurvey()">+ 서베이 만들기</button>`:''}</div>`;
+  if(surveyView==='list'){
+    surveys.forEach(sv=>{
+      const total=sv.questions.length>0?sv.questions[0].votes.reduce((a,b)=>a+b,0):0;
+      h+=`<div class="sv-card"><div class="sv-head"><div><div class="sv-title">${esc(sv.title)}</div><div class="sv-meta">참여: ${total}명 · 마감: ${sv.deadline} · ${sv.answered?'<span style="color:var(--green);font-weight:600">응답완료</span>':'<span style="color:var(--amber);font-weight:600">미응답</span>'}</div></div><div style="display:flex;gap:8px">${!sv.answered?`<button class="btn sm" onclick="takeSurvey('${sv.id}')">참여하기</button>`:''}<button class="btn ghost sm" onclick="viewSurveyResults('${sv.id}')">결과 보기</button></div></div><div style="font-size:12.5px;color:#5b6880">총 ${sv.questions.length}개 문항</div></div>`;
+    });
+  } else if(surveyView.startsWith('take_')){
+    const sv=surveys.find(x=>x.id===surveyView.slice(5));if(!sv){surveyView='list';return renderSurvey();}
+    h+=`<div class="sv-card"><div class="sv-head"><div class="sv-title">${esc(sv.title)}</div><button class="btn grey sm" onclick="surveyView='list';renderContent()">← 목록</button></div>`;
+    sv.questions.forEach((q,qi)=>{
+      h+=`<div class="sv-q"><div class="sv-ql">${qi+1}. ${esc(q.q)}</div>`;
+      q.opts.forEach((opt,oi)=>{h+=`<label class="sv-opt"><input type="radio" name="sq${qi}" value="${oi}" onchange="surveyAnswers['${sv.id}_${qi}']=this.value"> ${esc(opt)}</label>`;});
+      h+=`</div>`;
+    });
+    h+=`<div style="text-align:right"><button class="btn green" onclick="submitSurvey('${sv.id}')">제출하기</button></div></div>`;
+  } else if(surveyView.startsWith('result_')){
+    const sv=surveys.find(x=>x.id===surveyView.slice(7));if(!sv){surveyView='list';return renderSurvey();}
+    h+=`<div class="sv-card"><div class="sv-head"><div class="sv-title">${esc(sv.title)} — 결과</div><button class="btn grey sm" onclick="surveyView='list';renderContent()">← 목록</button></div>`;
+    sv.questions.forEach((q,qi)=>{
+      const total=q.votes.reduce((a,b)=>a+b,0)||1;
+      h+=`<div class="sv-q"><div class="sv-ql">${qi+1}. ${esc(q.q)}</div>`;
+      q.opts.forEach((opt,oi)=>{const pct=Math.round(q.votes[oi]/total*100);h+=`<div style="margin-bottom:8px"><div style="font-size:12.5px;color:#3a4759;margin-bottom:3px">${esc(opt)}</div><div class="sv-bar-wrap"><div class="sv-bar"><div class="sv-bar-fill" style="width:${pct}%"></div></div><div class="sv-bar-lbl">${pct}% (${q.votes[oi]}명)</div></div></div>`;});
+      h+=`</div>`;
+    });
+    h+=`</div>`;
+  }
+  return h;
+}
+function takeSurvey(id){surveyView='take_'+id;surveyAnswers={};renderContent();}
+function viewSurveyResults(id){surveyView='result_'+id;renderContent();}
+function submitSurvey(id){
+  const sv=surveys.find(x=>x.id===id);if(!sv)return;
+  sv.questions.forEach((q,qi)=>{const ans=surveyAnswers[id+'_'+qi];if(ans!==undefined)q.votes[parseInt(ans)]++;});
+  sv.answered=true;surveyView='result_'+id;renderContent();toast('✅ 서베이 응답이 제출되었습니다.');
+}
+function openCreateSurvey(){
+  openModal(`<div class="mbar"><button class="btn sm" onclick="closeModal()">✕</button><span class="mbar-title">서베이 만들기</span></div>
+    <div class="mbody" style="padding:20px"><div class="frow c2"><div class="fld"><label>서베이 제목</label><input id="svTitle" placeholder="서베이 제목"></div><div class="fld"><label>마감일</label><input id="svDeadline" type="date"></div></div>
+    <div class="frow c1"><div class="fld"><label>문항 1</label><input id="svQ1" placeholder="문항 내용"></div></div>
+    <div class="frow c1"><div class="fld"><label>문항 2 (선택)</label><input id="svQ2" placeholder="문항 내용"></div></div></div>
+    <div class="mfoot"><button class="btn grey" onclick="closeModal()">취소</button><button class="btn green" onclick="saveSurvey()">생성</button></div>`);
+}
+function saveSurvey(){
+  const title=document.getElementById('svTitle').value.trim();const deadline=document.getElementById('svDeadline').value;const q1=document.getElementById('svQ1').value.trim();
+  if(!title||!q1){toast('⚠ 제목과 문항 1은 필수입니다.');return;}
+  const q2=document.getElementById('svQ2').value.trim();
+  const qs=[{q:q1,opts:['매우 그렇다','그렇다','보통','아니다'],votes:[0,0,0,0]}];
+  if(q2)qs.push({q:q2,opts:['매우 그렇다','그렇다','보통','아니다'],votes:[0,0,0,0]});
+  surveys.unshift({id:'sv'+Date.now(),title,status:'active',created:new Date().toISOString().slice(0,10),deadline:deadline||'미정',questions:qs,answered:false});
+  closeModal();renderContent();toast('✅ 서베이가 생성되었습니다.');
+}
+/* ════════════════════════════════════════════
+   PERMISSION MATRIX + DATA ACCESS CONTROL
+════════════════════════════════════════════ */
+const menuItems=[
+  {key:'home',label:'🏠 마이워크플레이스',sec:'홈'},{key:'dash',label:'▦ 통합 대시보드',sec:'업무'},{key:'flow',label:'⌥ HUB 워크플로우',sec:'업무'},
+  {key:'prod',label:'▤ 제품 소개 및 제안',sec:'업무'},{key:'src',label:'◎ 소싱 센터',sec:'업무'},{key:'sup',label:'🏢 공급망 인벤토리',sec:'업무'},
+  {key:'appr',label:'📥 승인 관리',sec:'업무'},{key:'chat',label:'💬 실시간 채팅',sec:'협업'},{key:'cal',label:'📅 일정 관리',sec:'협업'},
+  {key:'survey',label:'📋 서베이',sec:'협업'},{key:'perm',label:'🛡 권한 관리',sec:'관리'}
+];
+const permMatrix={
+  admin:    {home:true,dash:true,flow:true,prod:true,src:true,sup:true,appr:true,chat:true,cal:true,survey:true,perm:true},
+  technical:{home:true,dash:true,flow:true,prod:true,src:true,sup:false,appr:false,chat:true,cal:true,survey:true,perm:false},
+  supplier: {home:true,dash:true,flow:false,prod:true,src:true,sup:true,appr:false,chat:true,cal:false,survey:true,perm:false}
+};
+const dataAccess={
+  src:{s1:'전체공개',s2:'전체공개',s3:'전체공개',s4:'관리자만',s5:'전체공개',s6:'전체공개'},
+  sup:{sup1:'전체공개',sup2:'전체공개',sup3:'전체공개',sup4:'전체공개',sup5:'전체공개',sup6:'관리자만'}
+};
+let permTab='menu';
+function renderPerm(){
+  let h=`<div class="page-title">🛡 권한 관리 <span class="demo-flag">관리자 전용</span></div>`;
+  h+=`<div style="display:flex;border-bottom:2px solid var(--hblue);margin-bottom:18px">
+    <div onclick="permTab='menu';renderContent()" style="padding:9px 20px;cursor:pointer;font-size:13px;font-weight:${permTab==='menu'?700:500};color:${permTab==='menu'?'var(--hblue)':'#5b6880'};background:${permTab==='menu'?'#fff':'transparent'};border-bottom:${permTab==='menu'?'2px solid var(--hblue)':'none'};margin-bottom:-2px">📋 메뉴별 접근권한</div>
+    <div onclick="permTab='data';renderContent()" style="padding:9px 20px;cursor:pointer;font-size:13px;font-weight:${permTab==='data'?700:500};color:${permTab==='data'?'var(--hblue)':'#5b6880'};background:${permTab==='data'?'#fff':'transparent'};border-bottom:${permTab==='data'?'2px solid var(--hblue)':'none'};margin-bottom:-2px">🔒 데이터별 접근권한</div>
+  </div>`;
+  if(permTab==='menu'){
+    h+=`<div style="margin-bottom:12px;display:flex;gap:10px;align-items:center"><div style="font-size:13px;color:#5b6880">역할별 메뉴 접근 가능 여부를 설정합니다. (체크 = 허용)</div><button class="btn green sm" style="margin-left:auto" onclick="savePermMatrix()">💾 저장</button></div>`;
+    h+=`<table class="perm-tbl"><thead><tr><th style="text-align:left;padding-left:16px">메뉴</th><th>관리자 / 구매팀</th><th>기술연구소</th><th>공급사</th></tr></thead><tbody>`;
+    let lastSec='';
+    menuItems.forEach(mi=>{
+      if(mi.sec!==lastSec){h+=`<tr><td class="sec-lbl" colspan="4">${mi.sec}</td></tr>`;lastSec=mi.sec;}
+      h+=`<tr><td class="menu-lbl">${mi.label}</td>
+        <td><input type="checkbox" class="perm-chk" ${permMatrix.admin[mi.key]?'checked':''} onchange="permMatrix.admin['${mi.key}']=this.checked;updateRoleNav()"></td>
+        <td><input type="checkbox" class="perm-chk" ${permMatrix.technical[mi.key]?'checked':''} onchange="permMatrix.technical['${mi.key}']=this.checked;updateRoleNav()"></td>
+        <td><input type="checkbox" class="perm-chk" ${permMatrix.supplier[mi.key]?'checked':''} onchange="permMatrix.supplier['${mi.key}']=this.checked;updateRoleNav()"></td></tr>`;
+    });
+    h+=`</tbody></table>`;
+  } else {
+    h+=`<div style="margin-bottom:12px;font-size:13px;color:#5b6880">품목·공급사별 데이터 접근 수준을 설정합니다.</div>`;
+    h+=`<div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px">소싱 과제</div>`;
+    h+=`<table class="perm-tbl"><thead><tr><th style="text-align:left;padding-left:16px">과제명</th><th>접근 수준</th><th>상태</th></tr></thead><tbody>`;
+    sourcing.forEach(s=>{const acc=dataAccess.src[s.id]||'전체공개';h+=`<tr><td class="menu-lbl">${esc(s.t)}</td><td><select onchange="dataAccess.src['${s.id}']=this.value;toast('변경됨')" style="border:1px solid var(--field);border-radius:4px;padding:4px 8px;font-size:12px"><option ${acc==='전체공개'?'selected':''}>전체공개</option><option ${acc==='관리자만'?'selected':''}>관리자만</option><option ${acc==='구매팀·기술팀'?'selected':''}>구매팀·기술팀</option></select></td><td><span class="badge ${s.lvc}">${s.lv}</span></td></tr>`;});
+    h+=`</tbody></table>`;
+    h+=`<div style="font-size:13px;font-weight:700;color:var(--navy);margin:20px 0 10px">협력사</div>`;
+    h+=`<table class="perm-tbl"><thead><tr><th style="text-align:left;padding-left:16px">업체명</th><th>접근 수준</th><th>소재지</th></tr></thead><tbody>`;
+    suppliers.forEach(s=>{const acc=dataAccess.sup[s.id]||'전체공개';h+=`<tr><td class="menu-lbl">${esc(s.n)}</td><td><select onchange="dataAccess.sup['${s.id}']=this.value;toast('변경됨')" style="border:1px solid var(--field);border-radius:4px;padding:4px 8px;font-size:12px"><option ${acc==='전체공개'?'selected':''}>전체공개</option><option ${acc==='관리자만'?'selected':''}>관리자만</option><option ${acc==='구매팀·기술팀'?'selected':''}>구매팀·기술팀</option></select></td><td>${esc(s.loc)}</td></tr>`;});
+    h+=`</tbody></table>`;
+  }
+  return h;
+}
+function savePermMatrix(){updateRoleNav();toast('✅ 권한 설정이 저장되었습니다.');}
+function updateRoleNav(){
+  Object.keys(permMatrix).forEach(role=>{roleMeta[role].nav=Object.entries(permMatrix[role]).filter(([k,v])=>v).map(([k])=>k);});
+  applyRole(currentRole);
+}
+/* ════════════════════════════════════════════
+   ADVANCED SEARCH
+════════════════════════════════════════════ */
+let advSearchState={q:'',mode:'OR',type:'all'};
+function openAdvSearch(){
+  const html=`<div class="mbar"><button class="btn sm" onclick="closeModal()">✕ 닫기</button><span class="mbar-title">🔍 고급 검색</span></div>
+  <div class="mbody" style="padding:20px">
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input id="advQ" placeholder="키워드 입력 (공백 구분 = 복수 키워드)" style="flex:1;border:1px solid var(--field);border-radius:5px;padding:8px 12px;font-size:14px" value="${esc(advSearchState.q)}" oninput="advSearchState.q=this.value;renderAdvResults()" onkeydown="if(event.key==='Enter')renderAdvResults()">
+      <button class="btn" onclick="renderAdvResults()">검색</button>
+    </div>
+    <div class="adv-op">
+      <span style="font-size:12px;color:#5b6880;font-weight:600">검색 방식:</span>
+      <button class="adv-op op-btn${advSearchState.mode==='OR'?' active':''}" onclick="advSearchState.mode='OR';renderAdvResults()">OR (하나라도 포함)</button>
+      <button class="adv-op op-btn${advSearchState.mode==='AND'?' active':''}" onclick="advSearchState.mode='AND';renderAdvResults()">AND (모두 포함)</button>
+      <span style="font-size:12px;color:#5b6880;font-weight:600;margin-left:12px">범위:</span>
+      <button class="adv-op op-btn${advSearchState.type==='all'?' active':''}" onclick="advSearchState.type='all';renderAdvResults()">전체</button>
+      <button class="adv-op op-btn${advSearchState.type==='src'?' active':''}" onclick="advSearchState.type='src';renderAdvResults()">소싱</button>
+      <button class="adv-op op-btn${advSearchState.type==='prop'?' active':''}" onclick="advSearchState.type='prop';renderAdvResults()">제안</button>
+      <button class="adv-op op-btn${advSearchState.type==='sup'?' active':''}" onclick="advSearchState.type='sup';renderAdvResults()">공급사</button>
+      <button class="adv-op op-btn${advSearchState.type==='chat'?' active':''}" onclick="advSearchState.type='chat';renderAdvResults()">채팅</button>
+      <button class="adv-op op-btn${advSearchState.type==='cal'?' active':''}" onclick="advSearchState.type='cal';renderAdvResults()">일정</button>
+      <button class="adv-op op-btn${advSearchState.type==='survey'?' active':''}" onclick="advSearchState.type='survey';renderAdvResults()">서베이</button>
+      <button class="adv-op op-btn${advSearchState.type==='chat'?' active':''}" onclick="advSearchState.type='chat';renderAdvResults()">채팅</button>
+      <button class="adv-op op-btn${advSearchState.type==='cal'?' active':''}" onclick="advSearchState.type='cal';renderAdvResults()">일정</button>
+      <button class="adv-op op-btn${advSearchState.type==='survey'?' active':''}" onclick="advSearchState.type='survey';renderAdvResults()">서베이</button>
+    </div>
+    <div id="advResults" style="min-height:80px"></div>
+  </div>
+  <div class="mfoot"><button class="btn grey" onclick="closeModal()">닫기</button></div>`;
+  openModal(html,false);
+  setTimeout(()=>{const inp=document.getElementById('advQ');if(inp){inp.focus();if(advSearchState.q)renderAdvResults();}},50);
+}
+function highlight(text,keywords){let s=esc(text);keywords.forEach(kw=>{if(!kw)return;const re=new RegExp('('+kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');s=s.replace(re,'<mark>$1</mark>');});return s;}
+function advMatch(text,keywords){const t=(text||'').toLowerCase();if(advSearchState.mode==='AND')return keywords.every(k=>t.includes(k.toLowerCase()));return keywords.some(k=>k&&t.includes(k.toLowerCase()));}
+function renderAdvResults(){
+  const q=(document.getElementById('advQ')||{value:advSearchState.q}).value||advSearchState.q;
+  advSearchState.q=q;const el=document.getElementById('advResults');if(!el)return;
+  if(!q.trim()){el.innerHTML=`<div style="text-align:center;padding:40px;color:var(--muted)">키워드를 입력하세요</div>`;return;}
+  const kws=q.trim().split(/\s+/).filter(Boolean);let results=[];const t=advSearchState.type;
+  if(t==='all'||t==='src')
+    sourcing.filter(s=>advMatch(s.t+' '+s.body,kws)).forEach(s=>{results.push({type:'소싱',title:s.t,sub:s.body.slice(0,80)+'…',onClick:`closeModal();openSourcingDetail('${s.id}')`,raw:s.t+' '+s.body});});
+  if(t==='all'||t==='prop')
+    proposals.filter(p=>advMatch(p.t+' '+p.co+' '+p.desc,kws)).forEach(p=>{results.push({type:'제안',title:p.t,sub:`${p.co} | ${p.desc.slice(0,60)}…`,onClick:`closeModal();navGo('prod')`,raw:p.t+' '+p.desc});});
+  if(t==='all'||t==='sup')
+    suppliers.filter(s=>advMatch(s.n+' '+s.tags.join(' ')+' '+s.loc,kws)).forEach(s=>{results.push({type:'공급사',title:s.n,sub:`${s.loc} | ${s.tags.join(', ')}`,onClick:`closeModal();navGo('sup')`,raw:s.n+' '+s.tags.join(' ')});});
+  if(t==='all'||t==='chat')
+    Object.entries(chatMessages).forEach(([chId,msgs])=>{const ch=chatChannels.find(c=>c.id===chId);msgs.filter(m=>advMatch(m.text,kws)).forEach(m=>{results.push({type:'채팅',title:`${ch?ch.name:chId}: ${m.who}`,sub:m.text.slice(0,80),onClick:`closeModal();activeChatCh='${chId}';navGo('chat')`,raw:m.text});});});
+  if(t==='all'||t==='cal')
+    calEvents.filter(e=>advMatch(e.title+' '+(e.detail||''),kws)).forEach(e=>{results.push({type:'일정',title:e.title,sub:`${e.date} | ${(e.detail||'').slice(0,60)}`,onClick:`closeModal();navGo('cal')`,raw:e.title+' '+(e.detail||'')});});
+  if(t==='all'||t==='survey')
+    surveys.filter(sv=>advMatch(sv.title,kws)).forEach(sv=>{results.push({type:'서베이',title:sv.title,sub:`마감: ${sv.deadline} · ${sv.questions.length}문항`,onClick:`closeModal();navGo('survey')`,raw:sv.title});});
+  if(results.length===0){el.innerHTML=`<div style="text-align:center;padding:40px;color:var(--muted)">검색 결과가 없습니다</div>`;return;}
+  el.innerHTML=`<div style="font-size:12px;color:var(--muted);margin-bottom:10px">총 ${results.length}건 · 키워드: ${kws.map(k=>`"${esc(k)}"`).join(' '+advSearchState.mode+' ')}</div>`
+    +results.map(r=>`<div class="adv-r" onclick="${r.onClick}"><span class="ar-type">${r.type}</span><div><div class="ar-title">${highlight(r.title,kws)}</div><div class="ar-sub">${highlight(r.sub,kws)}</div></div></div>`).join('');
+}
+/* ════════════════════════════════════════════
+   APPROVAL CENTER (관리자 전용)
+════════════════════════════════════════════ */
+function renderApproval(){
+  const all=pendingApprovals;
+  const pending=all.filter(a=>a.status==='pending');
+  const done=all.filter(a=>a.status!=='pending');
+  let filterHtml=`<div class="inbox-filter">
+    <span style="font-size:13px;font-weight:600;color:#46546b">필터:</span>
+    <button class="btn ghost sm" onclick="filterAppr('all')" style="${apprFilter==='all'?'background:var(--hblue);color:#fff;border-color:var(--hblue)':''}">전체 (${all.length})</button>
+    <button class="btn ghost sm" onclick="filterAppr('pending')" style="${apprFilter==='pending'?'background:var(--amber);color:#fff;border-color:var(--amber)':'border-color:var(--amber);color:var(--amber)'}">승인대기 (${pending.length})</button>
+    <button class="btn ghost sm" onclick="filterAppr('proposal')" style="${apprFilter==='proposal'?'background:var(--hblue);color:#fff;border-color:var(--hblue)':''}">제품 제안</button>
+    <button class="btn ghost sm" onclick="filterAppr('bid')" style="${apprFilter==='bid'?'background:var(--hblue);color:#fff;border-color:var(--hblue)':''}">소싱 응찰</button>
+    <button class="btn ghost sm" onclick="filterAppr('supplier')" style="${apprFilter==='supplier'?'background:var(--hblue);color:#fff;border-color:var(--hblue)':''}">공급사 등록</button>
+    <button class="btn green sm" style="margin-left:auto" onclick="bulkApprove()">선택 일괄 승인</button>
+  </div>`;
+  function rowHtml(a){
+    const statusLabel=a.status==='pending'?`<span class="badge b-wait">승인 대기</span>`:a.status==='approved'?`<span class="badge b-done">승인완료</span>`:`<span class="chip reject">반려</span>`;
+    const acts=a.status==='pending'?`<button class="btn green sm" onclick="approveItem('${a.id}')">✔ 승인</button><button class="btn red sm" onclick="rejectItem('${a.id}')">✕ 반려</button>`:`<span style="font-size:12px;color:var(--muted)">${a.status==='approved'?'처리완료':'반려됨'}</span>`;
+    const stepsHtml=(a.steps||[]).length?`<div class="step-track">`+(a.steps||[]).map((st,i)=>(i>0?'<div class="step-line"></div>':'')+`<div class="step-node ${st.status}"><div class="step-dot">${st.status==='done'?'✔':st.status==='rejected'?'✕':i+1}</div>&nbsp;${esc(st.name)}</div>`).join('')+'</div>':'';
+    return `<div class="appr-row ${a.status}" id="row_${a.id}">
+      <span class="appr-type ${a.type}">${a.typeLabel}</span>
+      <div><div style="font-weight:600;font-size:13.5px;color:#26303f;cursor:pointer" onclick="toggleApprDetail('${a.id}')">${esc(a.title)} <span style="font-size:11px;color:var(--muted)">▾ 상세보기</span></div>
+        <div class="appr-meta">${esc(a.co)} &nbsp;|&nbsp; ${a.d}</div>
+        ${stepsHtml}
+        <div class="appr-detail" id="det_${a.id}" style="white-space:pre-line">${esc(a.detail)}</div>
+      </div>
+      <div>${statusLabel}</div><div class="appr-acts">${acts}</div></div>`;
+  }
+  let filtered=all;
+  if(apprFilter==='pending') filtered=pending;
+  else if(['proposal','bid','supplier'].includes(apprFilter)) filtered=all.filter(a=>a.type===apprFilter);
+  let rows='';
+  if(filtered.length===0){rows=`<div class="inbox-empty"><div style="font-size:36px;margin-bottom:12px">📭</div><div style="font-size:14px;font-weight:600">해당 항목이 없습니다</div></div>`;}
+  else{const fPending=filtered.filter(a=>a.status==='pending'),fDone=filtered.filter(a=>a.status!=='pending');fPending.forEach(a=>{rows+=rowHtml(a);});if(fDone.length>0){rows+=`<div style="font-size:12px;color:var(--muted);font-weight:600;margin:18px 0 10px;padding-left:4px;border-left:3px solid #cdd5e1">처리 완료 (${fDone.length}건)</div>`;fDone.forEach(a=>{rows+=rowHtml(a);});}}
+  return `<div class="page-title"><span>승인 관리 센터 <span class="demo-flag">관리자 전용</span></span><span style="font-size:13px;color:var(--muted);font-weight:400">공급사가 제출한 건을 검토·승인합니다</span></div>
+  <div class="panel" style="padding:20px 22px;margin-bottom:20px">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0">
+      ${[['전체 접수',all.length,'#26303f'],['승인 대기',pending.length,'var(--amber)'],['승인 완료',all.filter(a=>a.status==='approved').length,'var(--green)'],['반려',all.filter(a=>a.status==='rejected').length,'var(--red)']].map(([l,n,c],i)=>`<div style="text-align:center;padding:14px;${i>0?'border-left:1px solid var(--line)':''}"><div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">${l}</div><div style="font-size:28px;font-weight:700;color:${c}">${n}</div></div>`).join('')}
+    </div>
+  </div>
+  <div style="display:flex;gap:0;border-bottom:2px solid var(--hblue);margin-bottom:18px">
+    <div id="apprTabInbox" style="padding:9px 20px;cursor:pointer;font-size:13px;font-weight:700;color:var(--hblue);background:#fff;border-bottom:2px solid var(--hblue);margin-bottom:-2px" onclick="showApprTab('inbox')">📥 승인 수신함</div>
+    <div id="apprTabLog" style="padding:9px 20px;cursor:pointer;font-size:13px;color:#5b6880;font-weight:500" onclick="showApprTab('log')">📋 활동 로그 (${auditLog.length})</div>
+  </div>
+  <div id="apprInbox">${filterHtml}<div class="appr-list" id="apprList">${rows}</div></div>
+  <div id="apprLog" style="display:none"><div style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 20px">
+    ${auditLog.length===0?`<div style="padding:30px;text-align:center;color:var(--muted)">활동 로그가 없습니다</div>`:auditLog.map(l=>`<div class="audit-row"><span class="audit-time">${l.ts}</span><span class="audit-who">${esc(l.user)}</span><span class="audit-action"><b>${esc(l.action)}</b> <span class="audit-target">— ${esc(l.target)}</span>${l.detail?` <span style="color:#aab6c8;font-size:11.5px">(${esc(l.detail)})</span>`:''}</span></div>`).join('')}
+  </div></div>`;
+}
+function showApprTab(tab){
+  const inbox=document.getElementById('apprInbox');const log=document.getElementById('apprLog');
+  const t1=document.getElementById('apprTabInbox');const t2=document.getElementById('apprTabLog');
+  if(!inbox||!log)return;
+  if(tab==='inbox'){inbox.style.display='';log.style.display='none';t1.style.cssText='padding:9px 20px;cursor:pointer;font-size:13px;font-weight:700;color:var(--hblue);background:#fff;border-bottom:2px solid var(--hblue);margin-bottom:-2px';t2.style.cssText='padding:9px 20px;cursor:pointer;font-size:13px;color:#5b6880;font-weight:500';}
+  else{inbox.style.display='none';log.style.display='';t2.style.cssText='padding:9px 20px;cursor:pointer;font-size:13px;font-weight:700;color:var(--hblue);background:#fff;border-bottom:2px solid var(--hblue);margin-bottom:-2px';t1.style.cssText='padding:9px 20px;cursor:pointer;font-size:13px;color:#5b6880;font-weight:500';}
+}
+let apprFilter="all";
+function filterAppr(type){
+  apprFilter=type;
+  renderContent();
+  renderContent();
+}
+function bulkApprove(){
+  const pending=pendingApprovals.filter(a=>a.status==='pending');
+  if(pending.length===0){toast('승인 대기 항목이 없습니다.');return;}
+  pending.forEach(a=>{
+    a.status='approved';
+    if(a.steps) a.steps.forEach(s=>s.status='done');
+    if(a.refType==='proposal'){const p=proposals.find(x=>x.id===a.refId);if(p){p.st='평가진행';p.stc='b-eval';}}
+    else if(a.refType==='sourcing'){const s=sourcing.find(x=>x.id===a.refId);if(s)s.stt='검토중';}
+    else if(a.refType==='supplier'){const s=suppliers.find(x=>x.id===a.refId);if(s)s.approved=true;}
+    logAudit('승인',a.title,`${a.typeLabel} 승인 처리`);
+    addNotif('제출 건 승인 완료',`"${a.title}"이 승인되었습니다.`,'approved',['supplier','technical']);
+  });
+  updateApprBadge();
+  renderContent();
+  toast(`✅ ${pending.length}건이 일괄 승인되었습니다.`);
+}
+/* ════════════════════════════════════════════
+   ROLE SYSTEM
+════════════════════════════════════════════ */
+function applyRole(r){
+  currentRole=r;
+  closeModal();
+  apprFilter='all';
+  const meta=roleMeta[r];
+  document.getElementById('userLabel').textContent=meta.label;
+  document.getElementById('modeLabel').textContent=meta.mode;
+  document.querySelectorAll('.nav-item').forEach(n=>{n.style.display=meta.nav.includes(n.dataset.page)?'flex':'none';});
+  document.querySelectorAll('.nav-sec').forEach(sec=>{
+    let sib=sec.nextElementSibling;let hasV=false;
+    while(sib&&!sib.classList.contains('nav-sec')){if(sib.classList.contains('nav-item')&&sib.style.display!=='none')hasV=true;sib=sib.nextElementSibling;}
+    sec.style.display=hasV?'':'none';
+  });
+  updateApprBadge();
+  tabs=tabs.filter(t=>{if(t.type==='section')return meta.nav.includes(t.data);return true;});
+  if(activeTabId&&!tabs.find(t=>t.id===activeTabId)){activeTabId=tabs.length>0?tabs[tabs.length-1].id:null;}
+  if(!meta.nav.includes(currentNavPage))currentNavPage='home';
+  renderTabBar();renderContent();
+  toast('권한 시뮬레이션: '+meta.mode);
+}
+/* ════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════ */
+document.querySelectorAll('.nav-item').forEach(n=>{n.addEventListener('click',()=>navGo(n.dataset.page));});
+document.getElementById('roleSel').addEventListener('change',e=>applyRole(e.target.value));
+updateApprBadge();
+updateBell();
+applyRole('admin');
+navGo('home');
+</script>
+</body>
+</html>

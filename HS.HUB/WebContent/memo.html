@@ -1,0 +1,725 @@
+//onLaunch
+onLaunch: function() {
+	var store = this.getStatusGbStoreStore();
+    store.load({
+    	params: {
+    		V_MAST_CD: 'BZ06'
+    	},
+    	callback: function(){
+    		Ext.getCmp('u_status').setValue(store.getAt('0').get('DTL_NM'));
+    	}
+    });
+	var now = new Date();
+	var firstDate = new Date(now.getFullYear(),now.getMonth()-1);
+	var lastDate_dlvy = new Date(now.getFullYear(),now.getMonth()+4,0);
+	var lastDate = new Date(now.getFullYear(),now.getMonth()+1,0);
+	Ext.getCmp('u_dlvy_dt_from').setValue(firstDate);
+	Ext.getCmp('u_dlvy_dt_to').setValue(lastDate_dlvy);
+}
+
+//tbar
+tbar: [ 
+		{   xtype: 'combobox',
+		    id: 'u_sort',
+		    margin: '5 10 0 10',
+		    maxWidth: 130,
+		    minWidth: 130,
+		    width: 130,
+		    fieldLabel: '정렬개수',
+		    labelAlign: 'right',
+		    labelStyle: 'font-size:12px; ',
+		    labelWidth: 60,
+		    displayField: 'value',
+		    valueField : 'value',
+//			store : Ext.create('Ext.data.Store',{
+//						fields : ['value'],
+//						data : [['All'],['10'],['20'],['50'],['100']]
+//			}),
+			store: Ext.create('Ext.data.Store',{
+        		autoLoad: true,
+        		proxy: {
+                    type: 'ajax',
+                    extraParams: {
+                     	V_MAST_CD: 'BZ15'
+                    },	
+                    api: {
+                        read: '/mro/common/cbbox.do'
+                    },
+                    reader: {
+                        type: 'json',
+                        rootProperty: 'resultList'
+                    }
+                }
+        	}),
+			value: 'All'
+		},
+     {
+        xtype: 'exporterbutton',
+        text: '엑셀다운로드',
+        title: '발주현황관리'
+     },
+],
+
+//콤보박스
+{
+    xtype: 'combobox',
+    id: 'u_nm_combo',
+    maxWidth: 250,
+    minWidth: 250,
+    width: 250,
+    fieldLabel: '인수자명',
+    labelAlign: 'right',
+    labelStyle: 'background-color: #EDEFF5 !important; font-size:12px;',
+    displayField: 'DTL_NM',
+    valueField: 'DTL_CD',
+	store: 'UserStore',
+	editable: false
+},
+
+//날짜포맷
+var reply_dt = Ext.Date.format(Ext.getCmp('u_reply_dt').getValue(), 'Y-m-d');
+
+//그리드필터링
+{
+    xtype: 'gridcolumn',
+    id: 'COMPNAME',
+    style: ' font-size:12px;font-family:times,courier,arial;font-weight:bold;text-align:center; background-color: #F8F8F8 !important',
+    width: 132,
+    align: 'right',
+    dataIndex: 'COMPNAME',
+    text: 'Buyer',
+    filter: { 			//필터
+        type: 'string'
+    }
+},
+
+plugins: [
+          {
+              ptype: 'cellediting',
+              clicksToEdit: 1,
+              listeners: {
+                  edit: 'onCellEditingBeforeEdit1',
+                  beforeedit: 'onCellEditingBeforeEdit'
+              }
+          },
+          {
+              ptype: 'gridfilters' ///이부분
+          }
+      ],
+      
+//SUM
+      ,
+      summaryType: 'sum',
+      summaryRenderer: function(value, summaryData, dataIndex) {
+          return "<font color='green'>"+Ext.util.Format.number(value, '0,000.00')+"<font>"; 
+      }
+
+
+,
+features: [
+   {
+       ftype: 'summary'
+   }
+],
+
+//톰캣한글깨짐
+<Connector connectionTimeout="20000" port="8080" protocol="HTTP/1.1" redirectPort="8443" URIEncoding="UTF-8"/>
+
+//그리드 레코드 클릭
+gridClick : function(dataview, record, item, index, e) {
+	var gridObj1 = Ext.getCmp('grid1');
+	var grid1Store=this.getSearStoreStore();
+	if(gridObj1 != null) {
+		var gridRecord1 = gridObj1.getSelectionModel().getSelection();
+		grid1Store.load({
+        	params: {
+        		V_PO_NO_SEQ : PO_NO_SEQ,
+        		MAST_PO_NO: gridRecord1[i].data['MAST_PO_NO'], 
+        	},
+            callback: function (records, operation, success){
+           },
+           scope: this
+         });
+	}
+	
+},  
+
+//행추가
+addBtnClick: function(button, e, eOpts) {
+	var store = this.getSearStoreStore();
+	var count = store.getCount();
+	count = count + 1;
+	
+	var rec = Ext.create('MroAdItemMgm.model.MainModel', {
+	});
+	
+	store.insert(count-1, rec);
+},
+
+//CS
+CallableStatement cs = null;
+
+cs = conn.prepareCall("{call dbo.USP_M_SEPERATE_BARCODE(?,?,?,?,?,?)}");
+
+cs.setString(1, V_TYPE);
+cs.setString(2, V_BARCODE);
+cs.setString(3, "");
+cs.setString(4, V_ILOTN);
+cs.setInt(5, V_BAR_SEQ);
+cs.setString(6, V_TAG_QTY);
+cs.execute();
+
+//outparameter
+cs.registerOutParameter(3, Types.VARCHAR);
+cs.executeQuery();
+
+jsonObject.put("BILL_NO", cs.getString(3));
+System.out.println(jsonObject);
+
+rs = cs.executeQuery();
+
+//ajax
+Ext.Ajax.request({
+	url:'/swm/supplier/supdlv/sql/CreateBacdSql.do',
+	method: 'post',
+	params: {
+		V_TYPE: 'I', //생성 
+		V_ASN_NO: u_asn_no,
+		V_USR_ID : parent.Ext.getCmp('GUSER_ID').getValue(),
+//		MAST_PO_NO: gridRecord1[i].data['MAST_PO_NO'], 
+	},
+	callback : function(records,operations,success){
+		console.log(records[0].data.BP_CD);
+		console.log(records[0].get('DEPT_NM'));
+    },
+    success : function(response) {
+//    	var PO_NO = response.responseText;
+    	
+//    	var jsonResult = Ext.JSON.decode(response.responseText);
+//		var result = jsonResult.APP_NO;
+//		jsonResult.resultList[0].PO_AMT, '0,000');
+    },
+	scope: this
+});
+
+//창1(외부)
+var myWin=new Ext.Window(
+        {
+            title : '바코드발행',
+            html : '<iframe name="xxx" border =0 src="http://123.142.124.137:8100/aireport/AIViewer55/BARCODE/BAR_CODE_HSNA.jsp?ASN_NO='+u_asn_no+'" width="100%" height="100%"></iframe>',
+            width :1000,
+            height:768
+        });
+    myWin.show();
+
+//창2(내부)
+var popup = Ext.create("MroPrcInquirIng.view.MyWindow");
+popup.show();
+
+//팝업 명세표 바코드
+var myWin=new Ext.Window(
+        {
+            title : '바코드발행',
+            html : '<iframe name="xxx" border =0 src="http://123.142.124.137:8100/aireport/AIViewer55/BARCODE/BAR_CODE_HSNA.jsp?ASN_NO='+u_asn_no+'" width="100%" height="100%"></iframe>',
+            width :1000,
+            height:768
+        });
+    myWin.show();
+
+
+//글자색
+Ext.get('CONT_NO').setStyle({'color':'#ff6633'}); //;color : #ff6633;
+
+//업데이트된 레코드
+var updated = store.getUpdatedRecords();
+Ext.each(updated, function(record,index){
+	updated[index].set('crud','U');
+});
+
+//스토어 record
+var records = input1store.getRange();
+
+for(var i = 0, len = records.length; i < len; i++) {
+	records[i].set('type', 'I'); 
+	console.log(records[i].get('type'));
+}
+
+//콜백 record
+callback: function(records) {
+	Ext.getCmp('USR_ID').setValue(records[0].get('USR_ID'));
+	Ext.getCmp('USR_NM').setValue(records[0].get('USR_NM'));
+	Ext.getCmp('DEPT_NM').setValue(records[0].get('DEPT_NM'));
+	Ext.getCmp('JIKGUB').setValue(records[0].get('JIKGUB'));
+	Ext.getCmp('TELNO').setValue(records[0].get('TELNO'));
+	Ext.getCmp('FAXNO').setValue(records[0].get('FAXNO'));
+	Ext.getCmp('HANDTEL').setValue(records[0].get('HANDTEL'));
+	Ext.getCmp('EMAIL').setValue(records[0].get('EMAIL'));
+}
+
+
+//after request
+store.getProxy().afterRequest = function( request, success) {
+    Ext.Msg.alert("알림", success);
+}; 
+
+//셀모델체크 deselect
+selModel: {
+    selType: 'checkboxmodel',
+    listeners: {
+        select: function(rowmodel, record, index, eOpts) {
+        	record.set('V_TYPE', 'U');
+        },
+        deselect: function(rowmodel, record, index, eOpts) {
+        	record.set('V_TYPE', '');
+        }
+    }
+},
+
+var sel_model = grid.getSelectionModel();
+var record = sel_model.getSelection()[0];
+
+var transStore = Ext.create('Ext.data.Store', {
+    model: 'MroAdInquirRec.model.MainModel',
+    proxy: {
+        type: 'ajax',
+        api: {
+        	destroy: '/mro/admin/mroaditemmgm/sql/mroaditemmgmTrans.do',
+            update: '/mro/admin/mroadinquirrec/sql/mroadinquirrecSelect.do'
+        },
+        reader: {
+            type: 'json',
+            root: 'resultList'
+        },
+        writer: {
+            type: 'json',
+            writeAllFields: true,
+            encode: true,
+            rootProperty: 'data'
+        }
+    }
+});
+
+//transStore
+var updated = store.getUpdatedRecords();
+
+Ext.each(updated, function(record,index){
+	transStore.insert(index, record);
+});
+
+transStore.sync({
+	params: {
+		V_USR_ID : parent.Ext.getCmp('GUSER_ID').getValue()
+	},
+	callback: function(records, operation, success) {
+		store.reload();
+	}
+});
+
+//로딩마스크
+var myMask = new Ext.LoadMask(gridObj1 , {msg:"Please wait..."});
+myMask.show();
+myMask.hide();
+
+//datefield edit renderer
+editor: {
+	xtype: 'datefield',
+	format: 'Y-m-d'
+},
+renderer: Ext.util.Format.dateRenderer('Y-m-d')
+
+//그리드 셀클릭
+    	'#grid1' : {
+    		celldblclick: 'gridDblClick',
+    		cellkeydown: 'gridKeyDown'
+    	},
+    	
+//텍스트필드 셀더블클릭
+		
+    	'#u_bill_no' : {
+			afterrender: 'billTxtDblClick'
+		},
+    	
+    	component.inputEl.on('dblclick',function(){
+    		var pop = Ext.create("MroAdBillMgm.view.MyWindow");
+    		pop.show();
+    	});
+		
+//팝업닫기
+var popWin=  Ext.getCmp('ItemPop');
+popWin.destroy();
+
+var win = Ext.WindowManager.getActive();
+	if(win){
+	     win.close();
+	}
+
+
+//radio 라디오
+
+
+{
+    xtype: 'radiogroup',
+    flex: 1,
+    maxWidth: 320,
+    minWidth: 320,
+    width: 320,
+    fieldLabel: 'E-Mail 수신여부',
+    labelAlign: 'right',
+    labelStyle: 'font-size:12px;',
+    id: 'rgRb1',
+    items: [
+            {
+                xtype: 'radiofield',
+                style: 'font-size: 12px;',
+                boxLabel: '받겠습니다.',
+                inputValue: 'Y',
+                name: 'rb1',
+                id: 'rb1Y'
+            },
+            {
+                xtype: 'radiofield',
+                style: 'font-size: 12px;',
+                boxLabel: '받지않습니다.',
+                inputValue : 'N',
+                name: 'rb1',
+                checked: true,
+                id: 'rb1N'
+            }
+        ]
+},
+
+//라디오컨트롤러
+//라디오 버튼 값 넘길때
+var rb = Ext.ComponentQuery.query('radiofield[name=rb]');
+V_RADIO: rb[0].getGroupValue()
+
+//라디오버튼 값 DB에서 받아올 때 STORE의 CALLBACK에서..
+if(records[0].get('EMAIL_REC') == 'Y') {
+	Ext.getCmp('rb1Y').setValue(true);
+}
+if(records[0].get('SMS_REC') == 'Y') {
+	Ext.getCmp('rb2Y').setValue(true);
+}
+
+//forcefit
+forceFit : 그리드 가로 스크롤 없애기.
+
+//guser, gbpcd
+V_USR_ID: parent.Ext.getCmp('GUSER_ID').getValue(),
+V_M_BP_CD: parent.Ext.getCmp('GBP_CD').getValue()
+
+//유니코드
+<%@ page import="org.apache.commons.lang.StringEscapeUtils"%>
+StringEscapeUtils.unescapeJava(jsondata.get("ITEM_STATUS").toString());
+
+//스타일
+//그리드컬럼스타일
+renderer : function(value,meta,record,rowIndex,colIndex,store,view) {
+	if(value == 'ON SHIP') {
+		meta.style = "background-color:#f7ba5d; color: black;";
+		return value;
+	}
+	if(value == 'ARRIVE') {
+		meta.style = "background-color:#81F79F; color: black;";
+		return value;
+	}
+	if(rowIndex == 6) {
+		meta.style = "text-align: right;";
+		value = Ext.util.Format.number(value, '0,000.00');
+	}
+	return value;
+},
+
+//grid cell editing 그리드 셀 에디팅
+plugins: [
+          {
+              ptype: 'cellediting',
+              clicksToEdit: 1,
+              listeners: {
+                  edit: 'onCellEditingEdit'
+              }
+          }
+      ],
+
+  onCellEditingEdit: function(editor, context, eOpts) {
+      if(context.colIdx===9) // context.column.dataIndex=='ITEM_CD'
+          {
+                  var so_qtys=context.record.get('so_qty');
+                  var so_prcs=context.record.get('so_prc');
+                  var so_amts=so_qtys*so_prcs;
+                  context.record.set('so_amt',so_amts);
+          }
+  },
+
+      
+//날짜비교 날짜포맷
+  function getFormatDate(date){
+		var year = date.getFullYear();                                 //yyyy
+		var month = (1 + date.getMonth());                     //M
+		month = month >= 10 ? month : '0' + month;     // month 두자리로 저장
+		var day = date.getDate();                                        //d
+		day = day >= 10 ? day : '0' + day;                            //day 두자리로 저장
+		return  year + '' + month + '' + day;
+	}
+  
+  var INQ_HOPE_DT = getFormatDate(new Date(context.record.get('INQ_HOPE_DT')));
+  var END_INQ_DT = getFormatDate(new Date(context.record.get('END_INQ_DT')));
+  var now = getFormatDate(new Date());
+  
+  
+//총합계더하기
+  var tot_qty = 0;
+	for(var i=0; i<records.length; i++) {
+		tot_qty = Number(tot_qty) + Number(records[i].get('AMOUNT'));
+	}
+	tot_qty = Ext.util.Format.number(tot_qty, "0,000");
+	Ext.getCmp('tot_qty').setValue(tot_qty);
+	
+	
+//총합계더하기 그리드
+	listeners: {
+			selectionchange : function(model, selected, eOpts){
+				var qty = 0;
+				 for(var i=0; i<selected.length; i++) {
+				    qty = Number(qty) + Number(selected[i].get('AMOUNT'));
+				 }
+				 Ext.getCmp('tot_qty').setValue(Ext.util.Format.number(qty, '0,000'));                                          				
+			},
+	
+//store - sync - write
+	Ext.define('MroPrcRec.store.SearStore', {
+	    extend: 'Ext.data.Store',
+
+	    requires: [
+	        'MroPrcRec.model.MainModel',
+	        'Ext.data.proxy.Ajax',
+	        'Ext.data.reader.Json',
+	        'Ext.data.writer.Json'
+	    ],
+
+	    constructor: function(cfg) {
+	        var me = this;
+	        cfg = cfg || {};
+	        me.callParent([Ext.apply({
+	            storeId: 'SearStore',
+	            autoLoad: false,
+	            model: 'MroPrcRec.model.MainModel',
+	            proxy: {
+	                type: 'ajax',
+	                api: {
+	                    read: '/mro/prc/mroprcrec/sql/mroprcrecSelect.do',
+	                    create: '/mro/prc/mroprcrec/sql/mroprcrecTrans.do',
+	                    update: '/mro/prc/mroprcrec/sql/mroprcrecTrans.do',
+	                    destroy: '/mro/prc/mroprcrec/sql/mroprcrecTrans.do'
+	                },
+	                reader: {
+	                    type: 'json',
+	                    rootProperty: 'resultList'
+	                },
+	                writer: {
+	                    type: 'json',
+	                    writeAllFields: true,
+	                    encode: true,
+	                    rootProperty: 'data',
+	                    successProperty: 'success'
+	                }
+	            }
+	        }, cfg)]);
+	    }
+	});
+			
+//수정한 컬럼 자동체크
+onCellEditingEdit: function(editor, context, eOpts) {
+	var selModel= Ext.getCmp('grid1').getSelectionModel()
+    if(context.colIdx===8 && context.record.get('PO_QTY')!=0)
+        {
+    	  selModel.select(context.record, true);
+        }
+}
+			
+//celledit onCellEditing
+context.column.dataIndex=='ITEM_CD' //dataindex로 컬럼찾기
+			
+if(context.column.dataIndex=='ITEM_CD' || context.column.dataIndex=='UNIT' || context.column.dataIndex=='MAKER') {
+	context.record.set(context.column.dataIndex, context.value.toUpperCase());
+};			
+
+//tf조회 적용, 엔터 
+,
+'myviewport textfield[name=search]' : {
+	specialkey: 'tfEnter'
+},
+},
+	
+tfEnter: function(field, e, eOpts) {
+	if (e.getKey() == e.ENTER) {
+		this.selectBtnClick();
+	}
+},
+,
+name: 'search'
+//each
+store.each(function(record,idx){
+	if(record.get('ITEM_NM')==null) {
+		flag = 'F';
+		msg = '품명을 입력하세요.';
+	} else if(record.get('SPEC')==null) {
+		flag = 'F';
+		msg = '규격을 입력하세요.';
+	} else if(record.get('MAKER')==null) {
+		flag = 'F';
+		msg = '제조사를 입력하세요.';
+	} else if(record.get('INQ_QTY')==null) {
+		flag = 'F';
+		msg = '견적수량을 입력하세요.';
+	} else {
+		flag = 'T';
+	}
+});
+
+//extraparam
+type: 'ajax',
+extraParams: {
+	V_MAST_CD: 'BZ06'
+},
+api: {
+    read: '/mro/common/cbbox.do'
+},
+
+//자동 select
+checkOnly: true,
+
+onCellEditingEdit: function(editor, context, eOpts) {
+var selModel= Ext.getCmp('grid1').getSelectionModel();
+if(context.column.dataIndex=='V_DLVY_QTY') 
+ {
+    if(V_DLVY_QTY > REMAIN_QTY) {
+    	Ext.Msg.alert('확인', '납품예정수량이 잔여납품수량을 초과합니다.')
+    	context.record.set('V_DLVY_QTY', 0);
+    	selModel.deselect(context.record, true);
+    } else { 
+    	selModel.select(context.record, true);
+    }
+ }
+ }  
+
+//success 관련 석세스
+success: function(response) {
+	cosnole.log(response.responseText);
+},
+
+success: function(response) {
+	var jsonResult = Ext.JSON.decode(response.responseText);
+//	var result = jsonResult.CONTNO;
+//	if(result=='IS') {
+//		Ext.Msg.alert('확인', '이미 컨테이너가 등록된 내역입니다.');
+//	}
+	
+	var jsonResult = Ext.JSON.decode(response.responseText);
+	var result = jsonResult.APP_NO;
+	console.log(jsonResult.resultList[0].APP_NO);
+},
+
+//그리드 스토어에 값 추가
+var rec = Ext.create('MroAdInquirRec.model.MainModel', {
+	w_ITEM_CD : gridRecord1[0].data['ITEM_CD'],
+	w_ITEM_NM : gridRecord1[0].data['ITEM_NM'],
+	w_SPEC :gridRecord1[0].data['SPEC'],
+	w_MAKER :gridRecord1[0].data['MAKER'],
+	w_UNIT : gridRecord1[0].data['UNIT']
+});
+
+modItemStore.insert(0, rec);
+
+//그리드 복사
+viewConfig : 
+{
+	enableTextSelection: true
+},
+
+//버튼 단순 핸들러 handler
+handler: function(btn) {
+	var store = btn.up('grid').getStore();
+	var rec = btn.up('grid').getSelection();
+	store.remove(rec);
+}
+
+//콤보박스
+xtype: 'combobox',
+      autoLoadOnValue: true,
+      allowBlank: false,
+      blankText: '필수 입력사항입니다.',
+displayField: 'DTL_NM',
+ valueField: 'DTL_CD',
+ editable: false,
+ value: 'T',
+ store: Ext.create('Ext.data.Store',{
+	autoLoad: true,
+	storeId: 'store1',
+	proxy: {
+           type: 'ajax',
+           extraParams: {
+            	V_MAST_CD: 'BA03'
+           },	
+           api: {
+               read: '/HSPF01/common/sql/Combobox.jsp'
+           },
+           reader: {
+               type: 'json',
+               rootProperty: 'resultList'
+           }
+       }
+}),
+                          	
+//날짜
+listeners : {
+    render : function(datefield) {
+    	var nows = new Date();
+    	nows.setMonth(nows.getMonth()-1);
+        datefield.setValue(nows);
+    }	
+}
+
+//팝업(더블클릭)
+
+  afterrender: function(c) {
+  	c.getEl().on('dblclick', function() {
+  		var popup = Ext.create("Popup.view.WinMBpPop");
+          popup.show();
+          
+          Ext.getCmp('fieldType').setValue('textfield2');
+          var store = Ext.getStore('WinMBpPopStore');
+  		store.removeAll();
+      });
+  }
+  
+ //컬럼 에디터 editor
+ plugins: [
+       {
+           ptype: 'cellediting',
+           clicksToEdit: 1,
+           listeners: {
+               beforeedit: function(editor, context, eOpts) {
+             		var cm = this.grid.getView().getHeaderCt().getGridColumns();
+             		if(context.record.data.IF_STATUS=='B') {
+             			cm[13].setEditor(null); 
+                   	cm[14].setEditor(null); 
+                   	cm[15].setEditor(null); 
+                   	cm[16].setEditor(null); 
+             		} else {
+             			cm[18].setEditor(null); //매출단가 
+             		}
+                   if(context.record.data.ORDER_NO!=null) {
+                   	cm[12].setEditor(null); 
+                   	cm[13].setEditor(null); 
+                   	cm[14].setEditor(null); 
+                   	cm[15].setEditor(null); 
+                   	cm[16].setEditor(null); 
+                   	cm[18].setEditor(null); //매출단가 
+                   	cm[19].setEditor(null); //매입단가 
+                   } 
+               }
+           }, 
+       }
+          ]
+                                    

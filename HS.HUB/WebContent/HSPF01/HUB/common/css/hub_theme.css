@@ -1,0 +1,139 @@
+@charset "UTF-8";
+/* ============================================================================
+   화승HUB 공용 테마
+     /HSPF01/화승HUB_R3.html 의 팔레트/배지/버튼 스타일을 ExtJS(theme-triton) 화면에
+     얹기 위한 오버레이. HSPF01_style.css 뒤에 로드한다.
+
+     R3 는 순수 HTML 카드 UI 이고 실제 화면은 ExtJS 그리드이므로,
+     레이아웃을 그대로 옮기는 대신 색/타이포/배지 규칙만 공유해
+     세 화면이 같은 시스템으로 보이게 한다.
+============================================================================ */
+
+:root{
+  --hub-navy:#16243d;
+  --hub-blue:#1a4f8b;
+  --hub-blue-d:#143d6b;
+  --hub-hblue:#0b5cab;
+  --hub-line:#e3e8ef;
+  --hub-bg:#eef1f5;
+  --hub-txt:#2a3344;
+  --hub-muted:#74819a;
+  --hub-green:#1f9d57;
+  --hub-amber:#e8a33d;
+  --hub-red:#d33a3a;
+  --hub-orange:#e8722d;
+  --hub-yellow:#fff3c4;
+  --hub-field:#ced7e3;
+}
+
+/* ── 페이지 바탕 ─────────────────────────────────────────────────────────── */
+.hub-viewport{ background:var(--hub-bg) !important; }
+
+/* ── 상단 타이틀 바 ──────────────────────────────────────────────────────── */
+.hub-page-title{
+  font-size:16px; font-weight:700; color:var(--hub-blue-d);
+  padding:0 4px; letter-spacing:-.2px;
+}
+.hub-page-title .hub-sub{
+  font-size:12px; font-weight:400; color:var(--hub-muted); margin-left:8px;
+}
+
+/* ── 툴바 ───────────────────────────────────────────────────────────────── */
+.hub-toolbar{
+  background:#fff !important;
+  border-bottom:2px solid var(--hub-hblue) !important;
+}
+
+/* 주요 액션 버튼(승인/제출 등)을 파랗게 강조 */
+.hub-btn-primary .x-btn-inner{ color:#fff !important; font-weight:600; }
+.hub-btn-primary  { background:var(--hub-blue) !important; border-color:var(--hub-blue-d) !important; }
+.hub-btn-primary:hover{ background:var(--hub-blue-d) !important; }
+
+.hub-btn-danger .x-btn-inner{ color:#fff !important; font-weight:600; }
+.hub-btn-danger   { background:var(--hub-red) !important; border-color:#b32d2d !important; }
+.hub-btn-danger:hover{ background:#b32d2d !important; }
+
+.hub-btn-ok .x-btn-inner{ color:#fff !important; font-weight:600; }
+.hub-btn-ok      { background:var(--hub-green) !important; border-color:#178246 !important; }
+.hub-btn-ok:hover{ background:#178246 !important; }
+
+/* ── 검색 영역 ──────────────────────────────────────────────────────────── */
+.hub-search .x-fieldset-body{ background:#fff; }
+.hub-search .x-fieldset{
+  background:#fff; border:1px solid var(--hub-line); border-radius:6px;
+}
+.hub-search .x-fieldset-header-text{
+  font-size:12px; font-weight:700; color:var(--hub-blue-d);
+}
+.hub-search .x-form-item-label{
+  font-size:12px; color:#46546b; font-weight:600;
+}
+
+/* ── 그리드 ─────────────────────────────────────────────────────────────── */
+.hub-grid{ border:1px solid var(--hub-line) !important; border-radius:6px; }
+.hub-grid .x-column-header{
+  background:#dce6f1 !important;
+  border-color:#c5d3e4 !important;
+}
+.hub-grid .x-column-header-text{
+  font-weight:700; color:#26303f; font-size:12px;
+}
+.hub-grid .x-grid-item-selected .x-grid-cell{ background:#dbe8fb !important; }
+.hub-grid .x-grid-item-over     .x-grid-cell{ background:#f0f4fb !important; }
+
+/* 강조 셀 : 문서번호 */
+.hub-cell-docno{
+  font-weight:700; color:var(--hub-hblue) !important; text-align:center;
+}
+.hub-cell-num{ text-align:right !important; }
+
+/* ── 상태 배지 (R3 .badge 규칙) ─────────────────────────────────────────
+   b-prior 는 긴급도 폐지로 쓰는 곳이 없어졌다. 상태코드가 나중에
+   이 색을 쓸 수 있으므로 규칙만 남겨 둔다.                              */
+.hub-badge{
+  display:inline-block; font-size:11px; font-weight:600;
+  padding:2px 8px; border-radius:4px; white-space:nowrap; line-height:1.6;
+}
+.hub-badge.b-wait  { background:var(--hub-yellow); color:#9a6b00; }
+.hub-badge.b-eval  { background:#dbe8fb;           color:#1f5aa8; }
+.hub-badge.b-urgent{ background:var(--hub-red);    color:#fff;    }
+.hub-badge.b-prior { background:var(--hub-orange); color:#fff;    }
+.hub-badge.b-normal{ background:#e6eaf0;           color:#5b6880; }
+.hub-badge.b-done  { background:#eafaf0;           color:#1f9d57; border:1px solid #bce8cd; }
+
+/* 첨부 보유 표시 (R3 .doc on/off) */
+.hub-doc{
+  display:inline-block; font-size:11px; padding:1px 6px; margin-right:3px;
+  border:1px solid var(--hub-field); border-radius:4px;
+  background:#f3f7fc; color:#3a4862;
+}
+.hub-doc.on { background:#e7f1ff; border-color:#a9c8ef; color:#1f5aa8; font-weight:600; }
+.hub-doc.off{ color:#9aa6b8; }
+
+/* 지연 경과일 강조 */
+.hub-wait-late{ color:var(--hub-red); font-weight:700; }
+
+/* 승인 3일 이상 대기 중인 행 (MyGrid viewConfig.getRowClass) */
+.hub-row-late .x-grid-cell{ background:#fff8f7 !important; }
+.hub-row-late.x-grid-item-over  .x-grid-cell{ background:#ffeeec !important; }
+
+/* 내 소속(공급사) 데이터 강조 */
+.hub-row-mine .x-grid-cell{ background:#f7fbff !important; }
+
+/* ── 상세 팝업 ──────────────────────────────────────────────────────────── */
+.hub-win .x-window-header{
+  background:var(--hub-navy) !important;
+  border-color:var(--hub-navy) !important;
+}
+.hub-win .x-window-header-title-default .x-title-text{
+  color:#fff !important; font-weight:700; font-size:13.5px;
+}
+.hub-sec-title{
+  font-size:12px; font-weight:700; color:var(--hub-navy);
+  padding-left:6px; border-left:3px solid var(--hub-hblue);
+}
+/* 필수 입력 필드 배경 (R3 .docrow input) */
+.hub-required .x-form-text{ background:#fff7e0 !important; }
+
+/* 읽기전용 표시 */
+.hub-readonly .x-form-text{ background:#f1f4f8 !important; color:#5b6880 !important; }

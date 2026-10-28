@@ -1,0 +1,13 @@
+# Eclipse workspace metadata
+.metadata/
+.recommenders/
+RemoteSystemsTempFiles/
+
+# Build output
+build/
+bin/
+*.class
+
+# OS / editor
+Thumbs.db
+.DS_Store

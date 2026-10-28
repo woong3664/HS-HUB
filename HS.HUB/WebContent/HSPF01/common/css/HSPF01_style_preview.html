@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+<title>HSPF01_style.css 미리보기</title>
+
+<!-- 실제 화면(M_PO_TOT_MGM.jsp 등)과 동일한 로드 순서 -->
+<script type="text/javascript" src="../../../ext6.5/build/ext-all.js"></script>
+<script type="text/javascript" src="../../../ext6.5/build/classic/theme-triton/theme-triton.js"></script>
+<link href="../../../ext6.5/build/classic/theme-triton/resources/theme-triton-all.css" rel="stylesheet" type="text/css">
+<link href="../../../ext6.5/build/packages/font-awesome/resources/font-awesome-all.css" rel="stylesheet" type="text/css">
+<link href="HSPF01_style.css" rel="stylesheet" type="text/css">
+
+<style>
+  body{margin:0}
+  .hint{font:12px/1.6 'Malgun Gothic',sans-serif;background:#16243d;color:#c7d2e3;padding:8px 14px}
+  .hint b{color:#fff}
+  .hint a{color:#7fb3ea}
+</style>
+</head>
+<body>
+<div class="hint">
+  <b>HSPF01_style.css 미리보기</b> — 실제 화면과 동일한 CSS 로드 순서로 그린다.
+  적용 전 모습이 보고 싶으면 이 파일에서 <b>HSPF01_style.css</b> 링크를 <b>HSPF01_style.css.orig</b> 로 바꿔 새로고침.
+  (서버 없이 파일만 열어도 동작)
+</div>
+
+<script type="text/javascript">
+Ext.onReady(function () {
+
+  Ext.define('PreviewRow', {
+    extend: 'Ext.data.Model',
+    fields: ['po_no', 'bp_nm', 'item_nm', { name: 'qty', type: 'int' }, { name: 'amt', type: 'int' }, 'dlv_dt', 'stat']
+  });
+
+  var rows = [], names = ['화승소재', 'SINOPEC', '대한고무', 'LG화학', '금호석유화학', '한국타이어'];
+  for (var i = 1; i <= 40; i++) {
+    rows.push({
+      po_no: 'PO-2026-' + Ext.String.leftPad(i, 4, '0'),
+      bp_nm: names[i % names.length],
+      item_nm: '원재료 품목 ' + i,
+      qty: (i * 37) % 900 + 100,
+      amt: ((i * 137) % 900 + 100) * 1000,
+      dlv_dt: Ext.Date.format(Ext.Date.add(new Date(), Ext.Date.DAY, i), 'Y-m-d'),
+      stat: ['대기', '진행', '완료'][i % 3]
+    });
+  }
+
+  var store = Ext.create('Ext.data.Store', { model: 'PreviewRow', data: rows });
+
+  /* 프레임 좌측 메뉴 트리 (.mentTree) */
+  var menuTree = {
+    xtype: 'treepanel',
+    cls: 'mentTree',
+    title: '메뉴',
+    width: 230,
+    rootVisible: false,
+    useArrows: true,
+    store: Ext.create('Ext.data.TreeStore', {
+      root: {
+        expanded: true,
+        children: [
+          { text: '구매관리', expanded: true, children: [
+            { text: '발주 등록', leaf: true }, { text: '발주 현황', leaf: true }, { text: '입고 등록', leaf: true }
+          ]},
+          { text: '수출입관리', expanded: true, children: [
+            { text: 'BL 관리', leaf: true }, { text: 'LC 관리', leaf: true }
+          ]},
+          { text: '기준정보', children: [{ text: '거래처', leaf: true }] }
+        ]
+      }
+    }),
+    listeners: {
+      afterrender: function (t) {
+        // 선택 상태(좌측 파란 띠) 확인용
+        t.getSelectionModel().select(t.getRootNode().firstChild.firstChild);
+      }
+    }
+  };
+
+  Ext.create('Ext.container.Viewport', {
+    layout: { type: 'hbox', align: 'stretch' },
+    padding: 10,
+    items: [menuTree, {
+    xtype: 'container',
+    flex: 1,
+    margin: '0 0 0 10',
+    layout: { type: 'vbox', align: 'stretch' },
+    defaults: { margin: '0 0 10 0' },
+    items: [
+      /* ── 툴바 + 아이콘 버튼(기존 grid-*-btn 클래스) ── */
+      {
+        xtype: 'toolbar',
+        items: [
+          { xtype: 'button', text: '조회', cls: 'blue-btn' },
+          { xtype: 'button', text: '신규', iconCls: 'fa fa-file-o grid-add-btn' },
+          { xtype: 'button', text: '삭제', iconCls: 'fa fa-trash grid-del-btn' },
+          { xtype: 'button', text: '저장', iconCls: 'fa fa-floppy-o grid-save-btn' },
+          { xtype: 'button', text: '엑셀', iconCls: 'fa fa-file-excel-o grid-excel-btn' },
+          { xtype: 'button', text: '출력', iconCls: 'fa fa-print grid-print-btn' },
+          '->',
+          { xtype: 'button', text: '기본 버튼' },
+          { xtype: 'button', text: '비활성', disabled: true }
+        ]
+      },
+
+      /* ── 검색 조건 (fieldset + form field) ── */
+      {
+        xtype: 'fieldset',
+        title: '검색 조건',
+        layout: { type: 'hbox', align: 'middle' },
+        defaults: { labelWidth: 70, margin: '0 14 0 0' },
+        items: [
+          { xtype: 'textfield', fieldLabel: '발주번호' },
+          { xtype: 'combobox', fieldLabel: '거래처', store: names, queryMode: 'local' },
+          { xtype: 'datefield', fieldLabel: '납기일', format: 'Y-m-d' },
+          { xtype: 'numberfield', fieldLabel: '수량', value: 100 }
+        ]
+      },
+
+      /* ── 탭 + 그리드 ── */
+      {
+        xtype: 'tabpanel',
+        flex: 1,
+        items: [
+          {
+            title: '발주 목록',
+            layout: 'fit',
+            items: [{
+              xtype: 'gridpanel',
+              title: '발주 현황',
+              store: store,
+              columnLines: true,
+              selModel: { selType: 'checkboxmodel', mode: 'MULTI' },
+              viewConfig: { stripeRows: true },
+              columns: [
+                { xtype: 'rownumberer', width: 45 },
+                { text: '발주번호', dataIndex: 'po_no', width: 140 },
+                { text: '거래처', dataIndex: 'bp_nm', width: 130 },
+                { text: '품목명', dataIndex: 'item_nm', flex: 1 },
+                { xtype: 'numbercolumn', text: '수량', dataIndex: 'qty', width: 90, format: '0,000' },
+                { xtype: 'numbercolumn', text: '금액', dataIndex: 'amt', width: 120, format: '0,000' },
+                { text: '납기일', dataIndex: 'dlv_dt', width: 100, align: 'center' },
+                { text: '상태', dataIndex: 'stat', width: 80, align: 'center' }
+              ],
+              listeners: {
+                afterrender: function (g) {
+                  // 선택색·호버색 확인용으로 두 줄 미리 선택해 둔다
+                  g.getSelectionModel().select([g.getStore().getAt(2), g.getStore().getAt(3)]);
+                }
+              }
+            }]
+          },
+          { title: '비활성 탭 A', html: '<div style="padding:16px">탭 색상 확인용</div>' },
+          { title: '비활성 탭 B', html: '<div style="padding:16px">탭 색상 확인용</div>' }
+        ]
+      }
+    ]
+    }]
+  });
+
+  /* 윈도우(팝업) 헤더 색 확인용 */
+  Ext.create('Ext.window.Window', {
+    title: '팝업 헤더 확인',
+    width: 360,
+    height: 150,
+    x: 420, y: 120,
+    bodyPadding: 14,
+    html: '윈도우 헤더는 네이비(#16243d) + 흰 제목.',
+    buttons: [{ text: '확인' }, { text: '취소' }]
+  }).show();
+});
+</script>
+</body>
+</html>
