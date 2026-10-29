@@ -50,6 +50,15 @@ Ext.define('Hub.Util', {
         return this.ctx().roleCd === 'AD';
     },
 
+    /*
+     * 구매팀 = AD 또는 네트웍스(00000) 7101 부서. 사용자 관리 화면 진입 판정에 쓴다.
+     * 서버(HubMenuList.jsp / HUB_USER.jsp)도 같은 조건으로 다시 판정한다.
+     */
+    isBuyer: function () {
+        var c = this.ctx();
+        return c.roleCd === 'AD' || (c.bpCd === '00000' && c.deptCd === '7101');
+    },
+
     /* 기술팀. 신규제품 승인 관리에서 구매팀(접수)과 기술팀(승인)의 버튼을 가른다. */
     isTech: function () {
         return this.ctx().roleCd === 'HUB_TECH';

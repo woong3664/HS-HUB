@@ -9,6 +9,7 @@ Ext.define('HUB_PRODUCT.view.TbButton', {
 
     requires: [
         'Ext.container.Container',
+        'Ext.toolbar.Spacer',
         'Ext.button.Button'
     ],
 
@@ -32,14 +33,25 @@ Ext.define('HUB_PRODUCT.view.TbButton', {
         },
         {
             xtype: 'button',
+            id: 'clrBtn',
+            margin: '0 3 0 0',
+            width: 95,
+            glyph: 'xf011@FontAwesome',
+            text: '초기화'
+        },
+        /* 조회 계열과 처리 계열 버튼 사이 간격 */
+        { xtype: 'tbspacer', width: 20 },
+        /* 상세는 행 더블클릭으로 연다. 버튼은 숨겨 둔다 */
+        {
+            xtype: 'button',
             id: 'detailBtn',
+            hidden: true,
             margin: '0 3 0 0',
             width: 80,
             disabled: true,
             glyph: 'xf06e@FontAwesome',
             text: '상세'
         },
-
         /* ── 공급사 액션 ── */
         {
             xtype: 'button',
@@ -69,13 +81,12 @@ Ext.define('HUB_PRODUCT.view.TbButton', {
             glyph: 'xf1d8@FontAwesome',
             text: '제출'
         },
-
         /* ── 사내 평가 액션 ── */
         {
             xtype: 'button',
             id: 'evalBtn',
             margin: '0 3 0 0',
-            width: 90,
+            width: 110,
             disabled: true,
             glyph: 'xf0ad@FontAwesome',
             text: '평가시작'
@@ -99,15 +110,6 @@ Ext.define('HUB_PRODUCT.view.TbButton', {
             cls: 'hub-btn-danger',
             glyph: 'xf00d@FontAwesome',
             text: '반려'
-        },
-
-        {
-            xtype: 'button',
-            id: 'clrBtn',
-            margin: '0 3 0 0',
-            width: 80,
-            glyph: 'xf011@FontAwesome',
-            text: '초기화'
         },
         {
             xtype: 'button',

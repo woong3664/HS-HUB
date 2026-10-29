@@ -137,3 +137,14 @@
 
 /* 읽기전용 표시 */
 .hub-readonly .x-form-text{ background:#f1f4f8 !important; color:#5b6880 !important; }
+
+/*
+ * 체크박스 / 라디오 체크 표시 복구
+ *   Triton 은 체크 표시를 FontAwesome 글리프로 그린다.
+ *   HSPF01_style.css 가 .x-form-field 에 본문 폰트를 !important 로 강제해
+ *   글리프가 일반 글자로 바뀌면서 체크 여부가 보이지 않는다. HUB 화면에서만 되돌린다.
+ */
+.x-form-field.x-form-checkbox, .x-form-field.x-form-radio,
+.x-form-checkbox:before, .x-form-radio:before{ font-family:FontAwesome !important; }
+.x-form-cb-checked .x-form-checkbox:before,
+.x-form-cb-checked .x-form-radio:before{ color:var(--hub-hblue) !important; }

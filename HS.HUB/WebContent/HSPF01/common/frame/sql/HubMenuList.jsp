@@ -41,13 +41,23 @@
 
 		/* 로그인 사용자의 롤 */
 		String role_cd = "";
+		/*
+		 * 구매팀은 롤 하나로 정해지지 않는다(AD 또는 네트웍스 7101 부서).
+		 * 7101 부서원의 롤(AD_HSPF_SWM 등)은 다른 부서도 같이 쓰므로 그 롤에 메뉴를 주면 안 된다.
+		 * 구매팀이면 가상 롤 HUB_BUYER 의 메뉴 권한을 추가로 본다. (Z_HUB_MENU_USER.sql 참고)
+		 */
+		String buyer_role_cd = "";
 		roleStmt = conn.prepareStatement(
-				"SELECT ROLE_CD FROM Z_USR_INFO_HSPF WHERE UPPER(USR_ID) = ? AND COMP_ID = ?");
+				"SELECT ROLE_CD, BP_CD, DEPT_CD FROM Z_USR_INFO_HSPF WHERE UPPER(USR_ID) = ? AND COMP_ID = ?");
 		roleStmt.setString(1, user_id.toUpperCase());
 		roleStmt.setString(2, comp_id);
 		roleRs = roleStmt.executeQuery();
 		if (roleRs.next()) {
 			role_cd = roleRs.getString("ROLE_CD");
+			if ("AD".equals(role_cd)
+					|| ("00000".equals(roleRs.getString("BP_CD")) && "7101".equals(roleRs.getString("DEPT_CD")))) {
+				buyer_role_cd = "HUB_BUYER";
+			}
 		}
 
 		/* 확장 대상 노드. 최초 로드는 TreeStore 의 root id(0) 로 들어온다 */
@@ -66,7 +76,7 @@
 		sql.append("            AND EXISTS (SELECT 1 FROM Z_HUB_MENU_AUTH_HSPF CA                 ");
 		sql.append("                         WHERE CA.COMP_ID = C.COMP_ID                        ");
 		sql.append("                           AND CA.MENU_ID = C.MENU_ID                        ");
-		sql.append("                           AND CA.ROLE_CD = ?                                ");
+		sql.append("                           AND CA.ROLE_CD IN (?, ?)                          ");
 		sql.append("                           AND CA.USE_YN  = 'Y'                              ");
 		sql.append("                           AND CA.READ_YN = 'Y')) AS CHILD_CNT               ");
 		sql.append("   FROM Z_HUB_MENU_HSPF M                                                    ");
@@ -81,7 +91,7 @@
 		sql.append("    AND ( EXISTS (SELECT 1 FROM Z_HUB_MENU_AUTH_HSPF A                       ");
 		sql.append("                   WHERE A.COMP_ID = M.COMP_ID                               ");
 		sql.append("                     AND A.MENU_ID = M.MENU_ID                               ");
-		sql.append("                     AND A.ROLE_CD = ?                                       ");
+		sql.append("                     AND A.ROLE_CD IN (?, ?)                                 ");
 		sql.append("                     AND A.USE_YN  = 'Y'                                     ");
 		sql.append("                     AND A.READ_YN = 'Y')                                    ");
 		sql.append("       OR EXISTS (SELECT 1                                                    ");
@@ -91,7 +101,7 @@
 		sql.append("                     AND S.USE_YN     = 'Y'                                  ");
 		sql.append("                     AND SA.COMP_ID   = S.COMP_ID                            ");
 		sql.append("                     AND SA.MENU_ID   = S.MENU_ID                            ");
-		sql.append("                     AND SA.ROLE_CD   = ?                                    ");
+		sql.append("                     AND SA.ROLE_CD   IN (?, ?)                              ");
 		sql.append("                     AND SA.USE_YN    = 'Y'                                  ");
 		sql.append("                     AND SA.READ_YN   = 'Y') )                               ");
 		sql.append("  ORDER BY M.SORT_SEQ, M.MENU_ID                                             ");
@@ -100,12 +110,15 @@
 
 		int p = 1;
 		menuStmt.setString(p++, role_cd); // CHILD_CNT
+		menuStmt.setString(p++, buyer_role_cd);
 		menuStmt.setString(p++, comp_id);
 		if (!isRoot) {
 			menuStmt.setString(p++, click_node);
 		}
 		menuStmt.setString(p++, role_cd); // 본인 권한
+		menuStmt.setString(p++, buyer_role_cd);
 		menuStmt.setString(p++, role_cd); // 하위 권한(섹션)
+		menuStmt.setString(p++, buyer_role_cd);
 
 		menuRs = menuStmt.executeQuery();
 

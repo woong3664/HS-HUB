@@ -316,18 +316,6 @@ Ext.define('frame.controller.Navigation', {
 					Ext.getCmp('mentTree').expandAll();
 				}
 				
-				/*고객사이면 출고요청등록 자동으로 OPEN*/
-				
-				if(acct_info2.role_cd == 'CU_DISTB') {
-					var dynamicTab={
-							xtype:'panel',
-							title : '출고요청등록',
-							autoScroll: true,
-							html : '<iframe name="xxx" border =0 src="/HSPF01/HSPF02/cu2/cus_dn_req/CUS_DN_REQ.jsp" width="100%" height="100%"></iframe>',
-							closable : true,
-					};
-					Ext.getCmp('myTab').add(dynamicTab).show();
-				}
 				
 				//네트웍스(00000)이면 게시판, 전산요청 자동으로 띄우기
 				if(acct_info2.bp_cd == '00000' && acct_info2.dept_cd == '2417'){

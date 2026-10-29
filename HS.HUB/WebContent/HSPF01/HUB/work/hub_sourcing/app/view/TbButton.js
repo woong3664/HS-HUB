@@ -8,6 +8,7 @@ Ext.define('HUB_SOURCING.view.TbButton', {
 
     requires: [
         'Ext.container.Container',
+        'Ext.toolbar.Spacer',
         'Ext.button.Button'
     ],
 
@@ -28,6 +29,16 @@ Ext.define('HUB_SOURCING.view.TbButton', {
             glyph: 'xf002@FontAwesome',
             text: '조회'
         },
+        {
+            xtype: 'button',
+            id: 'clrBtn',
+            margin: '0 3 0 0',
+            width: 95,
+            glyph: 'xf011@FontAwesome',
+            text: '초기화'
+        },
+        /* 조회 계열과 처리 계열 버튼 사이 간격 */
+        { xtype: 'tbspacer', width: 20 },
         {
             xtype: 'button',
             id: 'newBtn',
@@ -59,7 +70,7 @@ Ext.define('HUB_SOURCING.view.TbButton', {
             xtype: 'button',
             id: 'submitBtn',
             margin: '0 3 0 0',
-            width: 100,
+            width: 110,
             disabled: true,
             cls: 'hub-btn-ok',
             glyph: 'xf1d8@FontAwesome',
@@ -69,18 +80,10 @@ Ext.define('HUB_SOURCING.view.TbButton', {
             xtype: 'button',
             id: 'cancelBtn',
             margin: '0 3 0 0',
-            width: 100,
+            width: 110,
             disabled: true,
             glyph: 'xf0e2@FontAwesome',
             text: '요청취소'
-        },
-        {
-            xtype: 'button',
-            id: 'clrBtn',
-            margin: '0 3 0 0',
-            width: 80,
-            glyph: 'xf011@FontAwesome',
-            text: '초기화'
         },
         {
             xtype: 'button',

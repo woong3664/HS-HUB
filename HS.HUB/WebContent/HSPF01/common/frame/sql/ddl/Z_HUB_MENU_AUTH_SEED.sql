@@ -107,7 +107,11 @@ SELECT M.COMP_ID,
                              -- 신규제품 (Z_HUB_MENU_NEWPROD.sql) : 제안은 공급사만, 승인 관리는 사내만
                              UNION ALL SELECT 'AD',        'HUB_NP_PROP'     FROM DUAL
                              UNION ALL SELECT 'HUB_TECH',  'HUB_NP_PROP'     FROM DUAL
-                             UNION ALL SELECT 'SU',        'HUB_NP_APPROVAL' FROM DUAL ) D
+                             UNION ALL SELECT 'SU',        'HUB_NP_APPROVAL' FROM DUAL
+                             -- 사용자 관리 (Z_HUB_MENU_USER.sql) : 구매팀(가상 롤 HUB_BUYER) 전용
+                             UNION ALL SELECT 'AD',        'HUB_USER'        FROM DUAL
+                             UNION ALL SELECT 'HUB_TECH',  'HUB_USER'        FROM DUAL
+                             UNION ALL SELECT 'SU',        'HUB_USER'        FROM DUAL ) D
                      WHERE D.ROLE_CD = R.ROLE_CD
                        AND D.MENU_ID = M.MENU_ID );
 

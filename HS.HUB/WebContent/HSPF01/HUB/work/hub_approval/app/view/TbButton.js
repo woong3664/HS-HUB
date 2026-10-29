@@ -7,6 +7,7 @@ Ext.define('HUB_APPROVAL.view.TbButton', {
 
     requires: [
         'Ext.container.Container',
+        'Ext.toolbar.Spacer',
         'Ext.button.Button'
     ],
 
@@ -29,7 +30,19 @@ Ext.define('HUB_APPROVAL.view.TbButton', {
         },
         {
             xtype: 'button',
+            id: 'clrBtn',
+            margin: '0 3 0 0',
+            width: 95,
+            glyph: 'xf011@FontAwesome',
+            text: '초기화'
+        },
+        /* 조회 계열과 처리 계열 버튼 사이 간격 */
+        { xtype: 'tbspacer', width: 20 },
+        /* 상세는 행 더블클릭으로 연다. 버튼은 숨겨 둔다 */
+        {
+            xtype: 'button',
             id: 'detailBtn',
+            hidden: true,
             margin: '0 3 0 0',
             width: 80,
             disabled: true,
@@ -60,19 +73,11 @@ Ext.define('HUB_APPROVAL.view.TbButton', {
             xtype: 'button',
             id: 'introBtn',
             margin: '0 3 0 0',
-            width: 120,
+            width: 160,
             disabled: true,
             cls: 'hub-btn-primary',
             glyph: 'xf1e0@FontAwesome',
             text: '공급사 소개요청'
-        },
-        {
-            xtype: 'button',
-            id: 'clrBtn',
-            margin: '0 3 0 0',
-            width: 80,
-            glyph: 'xf011@FontAwesome',
-            text: '초기화'
         },
         {
             xtype: 'button',

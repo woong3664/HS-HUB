@@ -82,7 +82,8 @@ UPDATE Z_HUB_MENU_HSPF
        UPDT_DT     = SYSTIMESTAMP
  WHERE COMP_ID  = 'HSN'
    AND MENU_ID NOT IN ('HUB_WORK', 'HUB_PRODUCT', 'HUB_SOURCING', 'HUB_APPROVAL',
-                       'HUB_NEWPROD', 'HUB_NP_PROP', 'HUB_NP_STATUS', 'HUB_NP_APPROVAL')
+                       'HUB_NEWPROD', 'HUB_NP_PROP', 'HUB_NP_STATUS', 'HUB_NP_APPROVAL',
+                       'HUB_ADMIN', 'HUB_USER')
    AND USE_YN  <> 'N';
 
 -- 기대 결과 : 11행 (PGM 8 + 빈 섹션 3)
@@ -94,7 +95,8 @@ UPDATE Z_HUB_MENU_HSPF
        UPDT_DT     = SYSTIMESTAMP
  WHERE COMP_ID  = 'HSN'
    AND MENU_ID IN ('HUB_WORK', 'HUB_PRODUCT', 'HUB_SOURCING', 'HUB_APPROVAL',
-                       'HUB_NEWPROD', 'HUB_NP_PROP', 'HUB_NP_STATUS', 'HUB_NP_APPROVAL')
+                       'HUB_NEWPROD', 'HUB_NP_PROP', 'HUB_NP_STATUS', 'HUB_NP_APPROVAL',
+                       'HUB_ADMIN', 'HUB_USER')
    AND USE_YN  <> 'Y';
 
 -- 기대 결과 : 0행 (최초 적용 시. 이미 전부 'Y' 이므로)

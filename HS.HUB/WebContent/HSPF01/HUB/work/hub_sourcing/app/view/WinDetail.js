@@ -232,7 +232,7 @@ Ext.define('HUB_SOURCING.view.WinDetail', {
             {
                 text: '저장 후 승인요청',
                 itemId: 'winSaveSubmitBtn',
-                width: 140,
+                width: 145,
                 cls: 'hub-btn-ok',
                 handler: function (b) { b.up('window').doSave(true); }
             },
